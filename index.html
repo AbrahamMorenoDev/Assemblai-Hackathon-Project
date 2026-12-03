@@ -725,7 +725,7 @@ window.HAI_CATALOG={
   })();
   var intro=$("cinematicIntro"),introTouchStart=0,introDismissed=false;
   function dismissIntro(){if(introDismissed)return;introDismissed=true;intro.classList.add("dismissed");intro.setAttribute("aria-hidden","true");document.body.classList.remove("intro-locked");var page=document.querySelector("main");if(page)page.inert=false;try{sessionStorage.setItem("hai-intro-seen-v4","1");}catch(e){}}
-  function replayIntro(){introDismissed=false;intro.classList.remove("dismissed");intro.setAttribute("aria-hidden","false");document.body.classList.add("intro-locked");var page=document.querySelector("main");if(page)page.inert=true;intro.focus();window.scrollTo(0,0);}
+  function replayIntro(){introDismissed=false;intro.classList.remove("dismissed");intro.setAttribute("aria-hidden","false");document.body.classList.add("intro-locked");window.scrollTo(0,0);var page=document.querySelector("main");if(page)page.inert=true;intro.focus();window.scrollTo(0,0);}
   function onIntroWheel(e){if(!introDismissed&&e.deltaY>0){e.preventDefault();dismissIntro();}}
   window.addEventListener("wheel",onIntroWheel,{passive:false});
   window.addEventListener("keydown",function(e){if(!introDismissed&&["ArrowDown","PageDown"," "].indexOf(e.key)>=0){e.preventDefault();dismissIntro();}});
