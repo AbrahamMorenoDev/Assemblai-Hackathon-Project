@@ -374,9 +374,10 @@ window.HAI_CATALOG={
     var saved=JSON.parse(localStorage.getItem(KEY)||"null");
     if(saved&&Array.isArray(saved.projects)){
       portfolio=saved;
-      data=portfolio.projects.find(function(p){return p.id===portfolio.activeId;})||blank;
+      portfolio.activeId=null;
+      data=blank;
     }else if(saved&&saved.project){
-      data=saved;data.id=data.id||makeId();portfolio={projects:[data],activeId:data.id};
+      var legacyProject=saved;legacyProject.id=legacyProject.id||makeId();portfolio={projects:[legacyProject],activeId:null};data=blank;
     }
   }catch(e){}
   var $=function(id){return document.getElementById(id);};
@@ -738,8 +739,6 @@ window.HAI_CATALOG={
     intro.setAttribute("aria-hidden",complete?"true":"false");
     document.body.classList.toggle("intro-locked",!complete);
     if(page)page.inert=!complete;
-    if(complete){try{sessionStorage.setItem("hai-intro-seen-v5","1");}catch(e){}}
-    else{try{sessionStorage.removeItem("hai-intro-seen-v5");}catch(e){}}
   }
   function replayIntro(){window.scrollTo(0,0);setIntroProgress(0);intro.focus();}
   function onIntroWheel(e){if(introProgress<1){e.preventDefault();setIntroProgress(introProgress+e.deltaY/Math.max(480,window.innerHeight*.82));}}
@@ -761,7 +760,6 @@ window.HAI_CATALOG={
   intro.addEventListener("pointerleave",function(){if(building){building.style.setProperty("--pointer-x","0px");building.style.setProperty("--pointer-y","0px");building.style.setProperty("--pointer-tilt-x","0deg");building.style.setProperty("--pointer-tilt-y","0deg");}if(scene){scene.style.setProperty("--glow-x","50%");scene.style.setProperty("--glow-y","42%");}if(buildingShadow){buildingShadow.style.setProperty("--shadow-x","0px");buildingShadow.style.setProperty("--shadow-scale","1");}});
   document.body.classList.add("intro-locked");if(page)page.inert=true;intro.focus();
   document.querySelectorAll("[data-replay-intro]").forEach(function(button){button.addEventListener("click",replayIntro);});
-  try{if(sessionStorage.getItem("hai-intro-seen-v5")==="1")setIntroProgress(1);}catch(e){}
   var storedTheme=localStorage.getItem("obra-clara-theme")||"light";document.documentElement.dataset.theme=storedTheme;
   renderPortfolio();
   setWizardStep(1);
