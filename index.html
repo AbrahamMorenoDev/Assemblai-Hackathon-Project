@@ -173,6 +173,7 @@ body.intro-locked{overflow:hidden}
 <main>
   <section id="homeView">
     <div class="wrap">
+      <aside style="max-width:1160px;margin:24px auto 0;padding:22px 28px;border:1px solid #c5b58a55;border-radius:18px;background:linear-gradient(110deg,#203b32,#2b5143);color:#f5f1e7"><strong style="display:block;color:#dfc783;font-size:clamp(19px,2.6vw,30px)">Más del 70% de las obras de construcción se llevan a cabo sin registro alguno.</strong><p style="margin:8px 0 0">En Assemblai solucionamos esto: registra el avance, las jornadas y los materiales de tu obra en un solo lugar.</p></aside>
       <div class="hero">
         <span class="eyebrow"><i class="dot"></i> ORGANIZA TU OBRA PASO A PASO</span>
         <h1>De la planificación<br><em>al avance diario.</em></h1>
@@ -733,6 +734,7 @@ window.HAI_CATALOG={
   function setIntroProgress(next){
     introProgress=Math.max(0,Math.min(1,next));
     intro.style.setProperty("--reveal-y",(-window.innerHeight*introProgress).toFixed(1)+"px");
+    intro.style.opacity=(1-Math.min(1,introProgress*1.2)).toFixed(3);
     var complete=introProgress>=.999;
     introDismissed=complete;
     intro.classList.toggle("dismissed",complete);
