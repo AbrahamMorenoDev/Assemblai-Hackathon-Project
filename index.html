@@ -142,17 +142,17 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 .wa-form button:disabled{opacity:.55;cursor:not-allowed}
 .brand-logo{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
 /* Assemblai cover: scroll up to reveal the page from its beginning */
-.cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:hidden;display:block;opacity:1;transform:translateY(0);transition:transform .9s cubic-bezier(.76,0,.24,1);isolation:isolate;touch-action:pan-y}
-.cinematic-intro.dismissed{transform:translateY(-102%);pointer-events:none}
+.cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:hidden;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform}
+.cinematic-intro.dismissed{pointer-events:none}
 .intro-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#c5b58a24 1px,transparent 1px),linear-gradient(90deg,#c5b58a24 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,#000 20%,transparent 78%)}
 .intro-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#25453c 0%,#172b29 59%,#101b19 100%)}
-.intro-building-image{position:absolute;height:min(94vh,1000px);max-width:86vw;width:auto;object-fit:contain;object-position:center bottom;bottom:0;left:50%;transform:translateX(-50%);filter:drop-shadow(0 24px 40px #0007);animation:buildingArrive .8s ease-out both}
+.intro-building-image{position:absolute;height:min(94vh,1000px);max-width:86vw;width:auto;object-fit:contain;object-position:center bottom;bottom:0;left:50%;transform:translate3d(calc(-50% + var(--pointer-x,0px)),var(--pointer-y,0px),0) rotateY(var(--pointer-rotate,0deg));transform-origin:50% 82%;filter:drop-shadow(0 24px 40px #0007);animation:buildingArrive .8s ease-out both;transition:transform .18s ease-out;will-change:transform}
 .intro-copy{position:absolute;z-index:2;left:50%;bottom:clamp(80px,15vh,145px);transform:translateX(-50%);text-align:center;white-space:nowrap}
-.intro-copy h1{font-size:clamp(58px,10vw,132px);line-height:.88;letter-spacing:-.065em;margin:0;color:#f4f0e6;text-shadow:0 8px 26px #101b19a8}.intro-copy h1 span{color:#c6a976}
+.intro-copy h1{font-size:clamp(58px,10vw,132px);line-height:.88;letter-spacing:-.065em;margin:0;color:#f4f0e6;text-shadow:0 8px 26px #101b19a8}.intro-copy h1 .name-letter{display:inline-block;opacity:0;transform:translateY(.32em) scale(.94);animation:nameLetterIn .58s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--letter-index) * 55ms + 180ms)}.intro-copy h1 .name-accent{color:#c6a976}
 .intro-hint{position:absolute;z-index:3;bottom:25px;left:50%;transform:translateX(-50%);margin:0;color:#ded8c6;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:.82}.intro-hint span{display:inline-block;margin-left:7px;color:#d7bd7d;animation:hintNudge 1.3s ease-in-out infinite}
-@keyframes buildingArrive{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes hintNudge{50%{transform:translateY(5px)}}
+@keyframes buildingArrive{from{opacity:0;transform:translate3d(-50%,20px,0)}to{opacity:1;transform:translate3d(-50%,0,0)}}@keyframes hintNudge{50%{transform:translateY(5px)}}@keyframes nameLetterIn{to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.intro-building-image{height:78vh;max-width:100vw;bottom:8vh}.intro-copy{bottom:22vh}.intro-hint{font-size:11px;bottom:20px}}
-@media(prefers-reduced-motion:reduce){.intro-building-image,.intro-hint span{animation:none!important}.cinematic-intro{transition:none!important}.intro-building-image{opacity:1}}
+@media(prefers-reduced-motion:reduce){.intro-building-image,.intro-hint span,.intro-copy h1 .name-letter{animation:none!important;transition:none!important}.cinematic-intro{transition:none!important}.intro-building-image{opacity:1;transform:translateX(-50%)}.intro-copy h1 .name-letter{opacity:1;transform:none}}
 
 body.intro-locked{overflow:hidden}
 </style>
@@ -164,7 +164,7 @@ body.intro-locked{overflow:hidden}
 </header>
 <section class="cinematic-intro" id="cinematicIntro" role="dialog" aria-modal="true" tabindex="-1" aria-label="Assemblai. Desplázate para entrar">
   <div class="intro-grid" aria-hidden="true"></div>
-  <div class="intro-scene" aria-hidden="true"><img class="intro-building-image" src="assets-intro-building.jpg" alt=""><div class="intro-copy"><h1>Assembl<span>ai</span></h1></div></div>
+  <div class="intro-scene" aria-hidden="true"><img class="intro-building-image" src="assets-intro-building.png" alt=""><div class="intro-copy"><h1 aria-label="Assemblai"><span class="name-letter" style="--letter-index:0">A</span><span class="name-letter" style="--letter-index:1">s</span><span class="name-letter" style="--letter-index:2">s</span><span class="name-letter" style="--letter-index:3">e</span><span class="name-letter" style="--letter-index:4">m</span><span class="name-letter" style="--letter-index:5">b</span><span class="name-letter" style="--letter-index:6">l</span><span class="name-letter name-accent" style="--letter-index:7">a</span><span class="name-letter name-accent" style="--letter-index:8">i</span></h1></div></div>
   <p class="intro-hint" id="introHint">Desplázate hacia abajo para continuar <span aria-hidden="true">↓</span></p>
 </section>
 <main>
@@ -723,17 +723,34 @@ window.HAI_CATALOG={
       btn.addEventListener("click",function(){sendUserMessage(btn.dataset.waPrompt);});
     });
   })();
-  var intro=$("cinematicIntro"),introTouchStart=0,introDismissed=false;
-  function dismissIntro(){if(introDismissed)return;introDismissed=true;intro.classList.add("dismissed");intro.setAttribute("aria-hidden","true");document.body.classList.remove("intro-locked");var page=document.querySelector("main");if(page)page.inert=false;try{sessionStorage.setItem("hai-intro-seen-v4","1");}catch(e){}}
-  function replayIntro(){introDismissed=false;intro.classList.remove("dismissed");intro.setAttribute("aria-hidden","false");document.body.classList.add("intro-locked");window.scrollTo(0,0);var page=document.querySelector("main");if(page)page.inert=true;intro.focus();window.scrollTo(0,0);}
-  function onIntroWheel(e){if(!introDismissed&&e.deltaY>0){e.preventDefault();dismissIntro();}}
+  var intro=$("cinematicIntro"),introTouchY=0,introProgress=0,introDismissed=false;
+  var page=document.querySelector("main"),building=intro.querySelector(".intro-building-image");
+  function setIntroProgress(next){
+    introProgress=Math.max(0,Math.min(1,next));
+    intro.style.setProperty("--reveal-y",(-window.innerHeight*introProgress).toFixed(1)+"px");
+    var complete=introProgress>=.999;
+    introDismissed=complete;
+    intro.classList.toggle("dismissed",complete);
+    intro.setAttribute("aria-hidden",complete?"true":"false");
+    document.body.classList.toggle("intro-locked",!complete);
+    if(page)page.inert=!complete;
+    if(complete){try{sessionStorage.setItem("hai-intro-seen-v5","1");}catch(e){}}
+    else{try{sessionStorage.removeItem("hai-intro-seen-v5");}catch(e){}}
+  }
+  function replayIntro(){window.scrollTo(0,0);setIntroProgress(0);intro.focus();}
+  function onIntroWheel(e){if(introProgress<1){e.preventDefault();setIntroProgress(introProgress+e.deltaY/Math.max(480,window.innerHeight*.82));}}
   window.addEventListener("wheel",onIntroWheel,{passive:false});
-  window.addEventListener("keydown",function(e){if(!introDismissed&&["ArrowDown","PageDown"," "].indexOf(e.key)>=0){e.preventDefault();dismissIntro();}});
-  intro.addEventListener("touchstart",function(e){introTouchStart=e.touches[0].clientY;},{passive:true});
-  intro.addEventListener("touchmove",function(e){if(introTouchStart-e.touches[0].clientY>18){e.preventDefault();dismissIntro();}},{passive:false});
-  document.body.classList.add("intro-locked");var page=document.querySelector("main");if(page)page.inert=true;intro.focus();
+  window.addEventListener("keydown",function(e){
+    var down=["ArrowDown","PageDown"," "].indexOf(e.key)>=0,up=["ArrowUp","PageUp"].indexOf(e.key)>=0;
+    if((down&&introProgress<1)||(up&&introProgress>0)){e.preventDefault();setIntroProgress(introProgress+(down?.12:-.12));}
+  });
+  intro.addEventListener("touchstart",function(e){introTouchY=e.touches[0].clientY;},{passive:true});
+  intro.addEventListener("touchmove",function(e){var y=e.touches[0].clientY,delta=introTouchY-y;introTouchY=y;if(introProgress<1||delta<0){e.preventDefault();setIntroProgress(introProgress+delta/Math.max(480,window.innerHeight*.82));}},{passive:false});
+  intro.addEventListener("pointermove",function(e){if(!building||e.pointerType==="touch"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var bounds=intro.getBoundingClientRect(),x=(e.clientX-bounds.width/2)/bounds.width,y=(e.clientY-bounds.height/2)/bounds.height;building.style.setProperty("--pointer-x",(x*18).toFixed(1)+"px");building.style.setProperty("--pointer-y",(y*12).toFixed(1)+"px");building.style.setProperty("--pointer-rotate",(x*2.2).toFixed(2)+"deg");});
+  intro.addEventListener("pointerleave",function(){if(!building)return;building.style.setProperty("--pointer-x","0px");building.style.setProperty("--pointer-y","0px");building.style.setProperty("--pointer-rotate","0deg");});
+  document.body.classList.add("intro-locked");if(page)page.inert=true;intro.focus();
   document.querySelectorAll("[data-replay-intro]").forEach(function(button){button.addEventListener("click",replayIntro);});
-  try{if(sessionStorage.getItem("hai-intro-seen-v4")==="1"){introDismissed=true;intro.classList.add("dismissed");intro.setAttribute("aria-hidden","true");document.body.classList.remove("intro-locked");if(page)page.inert=false;}}catch(e){}
+  try{if(sessionStorage.getItem("hai-intro-seen-v5")==="1")setIntroProgress(1);}catch(e){}
   var storedTheme=localStorage.getItem("obra-clara-theme")||"light";document.documentElement.dataset.theme=storedTheme;
   renderPortfolio();
   setWizardStep(1);
