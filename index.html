@@ -144,7 +144,7 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 /* Assemblai cover: scroll up to reveal the page from its beginning */
 .cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:visible;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform}
 .cinematic-intro.touch-swipe-transition{transition:transform .72s cubic-bezier(.2,.72,.22,1),opacity .72s ease-out}
-.cinematic-intro+main{opacity:0;transform:translateY(18px);transition:opacity .72s ease,transform .72s cubic-bezier(.2,.72,.22,1)}
+.cinematic-intro+main{opacity:0;transform:translateY(22px);transition:opacity .82s ease,transform .82s cubic-bezier(.12,.78,.16,1)}
 .cinematic-intro.dismissed+main{opacity:1;transform:translateY(0)}
 body.intro-locked:not(.intro-exit-active) .topbar{opacity:0}
 .topbar{transition:opacity .72s ease}
@@ -164,6 +164,7 @@ body.intro-locked:not(.intro-exit-active) .topbar{opacity:0}
 
 html.intro-locked,body.intro-locked{overflow:hidden;overscroll-behavior:none;touch-action:none}
 body.intro-locked{position:fixed;inset:0;width:100%;height:100vh;height:100dvh}
+html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;touch-action:none}
 @media(prefers-reduced-motion:reduce){.cinematic-intro+main,.topbar{transition:none!important}.cinematic-intro+main{transform:none}}
 @media(max-width:420px){.topbar{padding-inline:10px;gap:6px}.brand{gap:6px}.brand-logo{width:34px;height:34px}.brand strong{font-size:13px}.brand small{display:none}.toplinks{gap:5px}.wa-bot-btn{padding:6px 8px}.wa-bot-btn span{display:none}.top-action{padding:7px 8px;font-size:10px;white-space:nowrap}.intro-copy h1{font-size:clamp(34px,11vw,48px)}.intro-hint{width:calc(100% - 32px);font-size:12px}}
 </style>
@@ -736,9 +737,18 @@ window.HAI_CATALOG={
       btn.addEventListener("click",function(){sendUserMessage(btn.dataset.waPrompt);});
     });
   })();
-  var intro=$("cinematicIntro"),introTouchY=0,introProgress=0,introDismissed=false;
+  var intro=$("cinematicIntro"),introTouchY=0,introProgress=0,introDismissed=false,introBrakeTimer=0,introBrakeHandler=null;
   var page=document.querySelector("main"),building=intro.querySelector(".intro-building-motion"),scene=intro.querySelector(".intro-scene"),buildingShadow=intro.querySelector(".intro-building-shadow");
   function revealIntroCopy(){intro.classList.add("interaction-started");}
+  function brakeIntroMomentum(){
+    if(introBrakeHandler){window.removeEventListener("touchmove",introBrakeHandler,true);window.removeEventListener("wheel",introBrakeHandler,true);}
+    window.clearTimeout(introBrakeTimer);
+    introBrakeHandler=function(e){e.preventDefault();};
+    document.documentElement.classList.add("intro-braking");document.body.classList.add("intro-braking");
+    window.addEventListener("touchmove",introBrakeHandler,{passive:false,capture:true});window.addEventListener("wheel",introBrakeHandler,{passive:false,capture:true});
+    window.scrollTo(0,0);
+    introBrakeTimer=window.setTimeout(function(){window.removeEventListener("touchmove",introBrakeHandler,true);window.removeEventListener("wheel",introBrakeHandler,true);introBrakeHandler=null;document.documentElement.classList.remove("intro-braking");document.body.classList.remove("intro-braking");window.scrollTo(0,0);},420);
+  }
   function setIntroProgress(next,holdScroll){
     introProgress=Math.max(0,Math.min(1,next));
     var revealY=-window.innerHeight*introProgress;
@@ -763,7 +773,7 @@ window.HAI_CATALOG={
   });
   intro.addEventListener("touchstart",function(e){introTouchY=e.touches[0].clientY;revealIntroCopy();},{passive:true});
   intro.addEventListener("touchmove",function(e){if(introProgress<1)e.preventDefault();},{passive:false});
-  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){e.preventDefault();intro.classList.add("touch-swipe-transition");setIntroProgress(1,true);window.setTimeout(function(){window.scrollTo(0,0);setIntroProgress(1,false);intro.classList.remove("touch-swipe-transition");},1100);}},{passive:false});
+  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){e.preventDefault();intro.classList.add("touch-swipe-transition");setIntroProgress(1,true);window.setTimeout(function(){setIntroProgress(1,false);brakeIntroMomentum();intro.classList.remove("touch-swipe-transition");},1100);}},{passive:false});
   intro.addEventListener("pointermove",function(e){
     revealIntroCopy();
     if(!building||e.pointerType==="touch"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
