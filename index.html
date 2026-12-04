@@ -165,6 +165,11 @@ body.intro-locked:not(.intro-exit-active) .topbar{opacity:0}
 html.intro-locked,body.intro-locked{overflow:hidden;overscroll-behavior:none;touch-action:none}
 body.intro-locked{position:fixed;inset:0;width:100%;height:100vh;height:100dvh}
 html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;touch-action:none}
+.statement-carousel{max-width:1160px;margin:24px auto 0;color:#f5f1e7}
+.statement-track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border:1px solid #c5b58a55;border-radius:20px;background:linear-gradient(110deg,#203b32,#2b5143);box-shadow:0 12px 32px #14251c20;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.statement-track::-webkit-scrollbar{display:none}.statement-card{position:relative;flex:0 0 100%;min-height:156px;padding:25px clamp(22px,5vw,56px);display:flex;flex-direction:column;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}.statement-card:before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:4px;background:#dfc783;border-radius:0 4px 4px 0}.statement-kicker{color:#dfc783;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.statement-card p{max-width:920px;margin:10px 0 0;font-size:clamp(18px,2.5vw,27px);line-height:1.32;font-weight:700;letter-spacing:-.025em}.statement-card:first-child p{font-size:clamp(17px,2.25vw,25px)}
+.statement-controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0 0}.statement-arrow{width:38px;height:38px;border:1px solid #d6ddd5;border-radius:50%;background:#fff;color:#244237;font-size:18px;display:grid;place-items:center;cursor:pointer}.statement-arrow:hover{background:#e9efe8}.statement-dots{display:flex;align-items:center;gap:8px}.statement-dot{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#b8c0b8;cursor:pointer}.statement-dot[aria-pressed="true"]{width:24px;border-radius:9px;background:#2b5948}.statement-arrow:focus-visible,.statement-dot:focus-visible{outline:3px solid #c09a56;outline-offset:3px}
+@media(max-width:600px){.statement-carousel{margin:16px 0 0}.statement-card{min-height:178px;padding:22px}.statement-card p{font-size:19px}.statement-card:first-child p{font-size:18px}.statement-controls{padding-top:9px}}
 @media(prefers-reduced-motion:reduce){.cinematic-intro+main,.topbar{transition:none!important}.cinematic-intro+main{transform:none}}
 @media(max-width:420px){.topbar{padding-inline:10px;gap:6px}.brand{gap:6px}.brand-logo{width:34px;height:34px}.brand strong{font-size:13px}.brand small{display:none}.toplinks{gap:5px}.wa-bot-btn{padding:6px 8px}.wa-bot-btn span{display:none}.top-action{padding:7px 8px;font-size:10px;white-space:nowrap}.intro-copy h1{font-size:clamp(34px,11vw,48px)}.intro-hint{width:calc(100% - 32px);font-size:12px}}
 </style>
@@ -182,7 +187,18 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
 <main>
   <section id="homeView">
     <div class="wrap">
-      <aside style="max-width:1160px;margin:24px auto 0;padding:22px 28px;border:1px solid #c5b58a55;border-radius:18px;background:linear-gradient(110deg,#203b32,#2b5143);color:#f5f1e7"><strong style="display:block;color:#dfc783;font-size:clamp(19px,2.6vw,30px)">Más del 70% de las obras de construcción se llevan a cabo sin registro alguno.</strong><p style="margin:8px 0 0">En Assemblai solucionamos esto: registra el avance, las jornadas y los materiales de tu obra en un solo lugar.</p></aside>
+      <section class="statement-carousel" id="statementCarousel" aria-label="Mensajes de Assemblai" aria-roledescription="carrusel">
+        <div class="statement-track" id="statementTrack">
+          <article class="statement-card" aria-roledescription="tarjeta"><span class="statement-kicker">El reto de construir</span><p>En el mundo mas de 6 millones de obras se estan llevando a cabo sin plan ni registro alguno, En assemblai solucionamos esto</p></article>
+          <article class="statement-card" aria-roledescription="tarjeta"><span class="statement-kicker">Cada jornada cuenta</span><p>Registra el avance, las jornadas y los materiales de tu obra en un solo lugar con Assemblai.</p></article>
+          <article class="statement-card" aria-roledescription="tarjeta"><span class="statement-kicker">Del plan al avance</span><p>Organiza las actividades de tu proyecto y consulta cómo progresa tu obra, paso a paso.</p></article>
+        </div>
+        <div class="statement-controls" aria-label="Controles del carrusel">
+          <button class="statement-arrow" id="statementPrev" type="button" aria-label="Frase anterior">‹</button>
+          <div class="statement-dots" role="group" aria-label="Elegir frase"><button class="statement-dot" type="button" data-statement-index="0" aria-label="Frase 1 de 3" aria-pressed="true"></button><button class="statement-dot" type="button" data-statement-index="1" aria-label="Frase 2 de 3" aria-pressed="false"></button><button class="statement-dot" type="button" data-statement-index="2" aria-label="Frase 3 de 3" aria-pressed="false"></button></div>
+          <button class="statement-arrow" id="statementNext" type="button" aria-label="Frase siguiente">›</button>
+        </div>
+      </section>
       <div class="hero">
         <span class="eyebrow"><i class="dot"></i> ORGANIZA TU OBRA PASO A PASO</span>
         <h1>De la planificación<br><em>al avance diario.</em></h1>
@@ -785,6 +801,10 @@ window.HAI_CATALOG={
   intro.addEventListener("pointerleave",function(){if(building){building.style.setProperty("--pointer-x","0px");building.style.setProperty("--pointer-y","0px");building.style.setProperty("--pointer-tilt-x","0deg");building.style.setProperty("--pointer-tilt-y","0deg");}if(scene){scene.style.setProperty("--glow-x","50%");scene.style.setProperty("--glow-y","42%");}if(buildingShadow){buildingShadow.style.setProperty("--shadow-x","0px");buildingShadow.style.setProperty("--shadow-scale","1");}});
   document.body.classList.add("intro-locked");document.documentElement.classList.add("intro-locked");if(page)page.inert=true;intro.focus();
   document.querySelectorAll("[data-replay-intro]").forEach(function(button){button.addEventListener("click",replayIntro);});
+  var statementTrack=$("statementTrack"),statementCards=statementTrack?Array.prototype.slice.call(statementTrack.querySelectorAll(".statement-card")):[],statementDots=Array.prototype.slice.call(document.querySelectorAll("[data-statement-index]")),statementIndex=0,statementScrollFrame=false;
+  function syncStatementCarousel(){if(!statementTrack||!statementTrack.clientWidth)return;statementIndex=Math.max(0,Math.min(statementCards.length-1,Math.round(statementTrack.scrollLeft/statementTrack.clientWidth)));statementCards.forEach(function(card,index){card.setAttribute("aria-hidden",index===statementIndex?"false":"true");});statementDots.forEach(function(dot,index){dot.setAttribute("aria-pressed",index===statementIndex?"true":"false");});}
+  function goToStatement(index){if(!statementTrack||!statementCards.length)return;var next=(index+statementCards.length)%statementCards.length;statementTrack.scrollTo({left:next*statementTrack.clientWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+  if(statementTrack){statementTrack.addEventListener("scroll",function(){if(statementScrollFrame)return;statementScrollFrame=true;window.requestAnimationFrame(function(){syncStatementCarousel();statementScrollFrame=false;});});$("statementPrev").addEventListener("click",function(){goToStatement(statementIndex-1);});$("statementNext").addEventListener("click",function(){goToStatement(statementIndex+1);});statementDots.forEach(function(dot){dot.addEventListener("click",function(){goToStatement(Number(dot.dataset.statementIndex));});});window.addEventListener("resize",syncStatementCarousel);syncStatementCarousel();}
   var storedTheme=localStorage.getItem("obra-clara-theme")||"light";document.documentElement.dataset.theme=storedTheme;
   renderPortfolio();
   setWizardStep(1);
