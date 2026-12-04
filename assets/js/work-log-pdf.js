@@ -92,7 +92,7 @@
     if(legacy.length)costRows.push(["Gasto registrado sin desglose",money(sum(legacy,function(log){return log.cost;}),currency)+" ("+legacy.length+" jornadas)"]);
     if(!costRows.length)costRows=[["Sin gastos registrados",money(0,currency)]];
     costRows.push(["TOTAL REGISTRADO",money(sum(logs,function(log){return log.cost;}),currency)]);
-    if(y>pageHeight-18-10*(costRows.length+2)){doc.addPage();y=35;drawHeader();drawFooter();}
+    if(y>pageHeight-18-16*(costRows.length+2)){doc.addPage();y=35;drawHeader();drawFooter();}
     y=table("RESUMEN DE GASTOS DEL PERÍODO",["Concepto","Valor"],costRows,y,{0:{cellWidth:104},1:{cellWidth:60,halign:"right"}});
 
     var notesY=Math.max(y+4,doc.lastAutoTable.finalY+8);
