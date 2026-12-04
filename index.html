@@ -173,12 +173,72 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
 @media(prefers-reduced-motion:reduce){.cinematic-intro+main,.topbar{transition:none!important}.cinematic-intro+main{transform:none}}
 @media(max-width:420px){.topbar{padding-inline:10px;gap:6px}.brand{gap:6px}.brand-logo{width:34px;height:34px}.brand strong{font-size:13px}.brand small{display:none}.toplinks{gap:5px}.wa-bot-btn{padding:6px 8px}.wa-bot-btn span{display:none}.top-action{padding:7px 8px;font-size:10px;white-space:nowrap}.intro-copy h1{font-size:clamp(34px,11vw,48px)}.intro-hint{width:calc(100% - 32px);font-size:12px}}
 </style>
+<style>
+  .auth-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #d8ddd7;border-radius:999px;background:#fff;color:#263a32;padding:9px 13px;font:inherit;font-size:13px;line-height:1;font-weight:600;cursor:pointer;white-space:nowrap}
+  .auth-btn:hover{border-color:#39745a;background:#f7f8f4}
+  .auth-btn.logged{background:#e9f1ec;border-color:#c8dacf}
+  .auth-dialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:0;border:1px solid #dfe4dd;border-radius:22px;background:#fff;color:#202522;box-shadow:0 28px 90px #10241e40}
+  .auth-dialog::backdrop{background:#0d2019a6;backdrop-filter:blur(5px)}
+  .auth-card{position:relative;padding:30px;display:grid;gap:19px}
+  .auth-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:1px solid #e2e6e0;border-radius:50%;background:#fff;color:#33433b;font-size:22px;cursor:pointer}
+  .auth-eyebrow{margin:0 0 7px;color:#39745a;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .auth-title{margin:0;color:#202522;font-size:25px;line-height:1.15;letter-spacing:-.035em}
+  .auth-subtitle{margin:8px 0 0;color:#65726a;font-size:14px;line-height:1.55}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#f1f3ef}
+  .auth-tabs button{border:0;border-radius:9px;padding:10px;background:transparent;color:#65726a;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .auth-tabs button[aria-selected="true"]{background:#fff;color:#20352d;box-shadow:0 1px 4px #1a2d211a}
+  .auth-form{display:grid;gap:14px}
+  .auth-field{display:grid;gap:6px;color:#39483f;font-size:13px;font-weight:650}
+  .auth-field input{width:100%;box-sizing:border-box;border:1px solid #d8ded7;border-radius:11px;padding:12px 13px;color:#202522;background:#fff;font:inherit;font-size:15px;font-weight:400;outline:none}
+  .auth-field input:focus{border-color:#39745a;box-shadow:0 0 0 3px #39745a20}
+  .auth-password{display:flex;gap:8px}
+  .auth-password input{min-width:0;flex:1}
+  .auth-toggle{border:1px solid #d8ded7;border-radius:10px;padding:0 11px;background:#fff;color:#43534a;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+  .auth-message{min-height:18px;margin:0;color:#a43a2a;font-size:13px;line-height:1.4}
+  .auth-message.ok{color:#2f6c50}
+  .auth-submit{width:100%;border:0;border-radius:11px;padding:13px 16px;background:#285743;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .auth-submit:hover{background:#1f4937}
+  .auth-submit:disabled{opacity:.6;cursor:wait}
+  .auth-session{display:grid;gap:14px;padding:16px;border:1px solid #dfe5de;border-radius:14px;background:#f7f8f4;color:#43534a;font-size:14px}
+  .auth-session-code{display:block;margin-top:4px;color:#275d45;font:750 18px/1.3 ui-monospace,monospace;letter-spacing:.08em}
+  @media(max-width:760px){.auth-btn{padding:8px 10px;font-size:12px}.auth-card{padding:26px 22px}}
+  @media(max-width:420px){.auth-btn{width:32px;height:32px;padding:0;justify-content:center;border-radius:50%}.auth-btn>span:nth-child(2){display:none}.toplinks>a[href="#prototipo"]{display:none}}
+</style>
 </head>
 <body>
 <header class="topbar">
   <button class="brand" type="button" id="goHome" aria-label="Volver al inicio de Assemblai"><img class="brand-logo" src="logo-assemblai.jpg" alt=""><span><strong>Assemblai</strong><small>PLANIFICACIÓN · SEGUIMIENTO</small></span></button>
   <nav class="toplinks" aria-label="Navegación principal"><a href="#como-funciona">Cómo funciona</a><a href="#prototipo">El prototipo</a><button class="wa-bot-btn" id="waBotOpen" type="button" command="show-modal" commandfor="waBotDialog" aria-label="Abrir Bot de WhatsApp"><img src="data:image/jpeg;base64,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" alt="" width="28" height="28"><span>Bot de WhatsApp</span></button><button class="top-action" id="navStart">＋ Registrar obra</button></nav>
 </header>
+<dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <button class="auth-close" id="authCloseBtn" type="button" aria-label="Cerrar">×</button>
+    <div>
+      <p class="auth-eyebrow">Cuenta Assemblai</p>
+      <h2 class="auth-title" id="authTitle">Accede a tus obras</h2>
+      <p class="auth-subtitle" id="authSubtitle">Guarda y sincroniza tus proyectos para continuar desde otro dispositivo.</p>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="Acceso a cuenta">
+      <button type="button" id="tabLogin" role="tab" aria-selected="true">Iniciar sesión</button>
+      <button type="button" id="tabRegister" role="tab" aria-selected="false">Crear cuenta</button>
+    </div>
+    <form class="auth-form" id="authForm">
+      <label class="auth-field" for="authUsername">Usuario
+        <input id="authUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="2" maxlength="40" required>
+      </label>
+      <label class="auth-field" for="authPassword">Contraseña
+        <span class="auth-password"><input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required><button class="auth-toggle" id="authTogglePwd" type="button">Mostrar</button></span>
+      </label>
+      <p class="auth-message" id="authMsg" aria-live="polite"></p>
+      <button class="auth-submit" type="submit" id="authSubmitBtn">Iniciar sesión</button>
+    </form>
+    <div class="auth-session hidden" id="authSessionBox">
+      <div>Sesión activa: <strong id="authActiveUser"></strong></div>
+      <div>Código para vincular el bot de WhatsApp:<span class="auth-session-code" id="authSessionCode"></span></div>
+      <button class="auth-submit" type="button" id="authLogoutBtn">Cerrar sesión</button>
+    </div>
+  </div>
+</dialog>
 <section class="cinematic-intro" id="cinematicIntro" role="dialog" aria-modal="true" tabindex="-1" aria-label="Assemblai. Desplázate para entrar">
   <div class="intro-grid" aria-hidden="true"></div>
   <div class="intro-scene" aria-hidden="true"><div class="intro-building-shadow"></div><div class="intro-building-motion"><img class="intro-building-image" src="assets-intro-building.png" alt=""></div><div class="intro-copy"><h1 aria-label="Assemblai"><span class="name-letter" style="--letter-index:0">A</span><span class="name-letter" style="--letter-index:1">s</span><span class="name-letter" style="--letter-index:2">s</span><span class="name-letter" style="--letter-index:3">e</span><span class="name-letter" style="--letter-index:4">m</span><span class="name-letter" style="--letter-index:5">b</span><span class="name-letter" style="--letter-index:6">l</span><span class="name-letter name-accent" style="--letter-index:7">a</span><span class="name-letter name-accent" style="--letter-index:8">i</span></h1></div></div>
@@ -393,7 +453,7 @@ window.HAI_CATALOG={
 (function(){
   var KEY="obra-clara-prototipo-v1";
   var blank={project:null,tasks:[],materials:[],logs:[]};
-  var portfolio={projects:[],activeId:null},data=blank,formMode="new";
+  var portfolio={projects:[],activeId:null},data=blank,formMode="new",authUser=null,remoteSyncTimer=0,remoteSyncPending=null,remoteSyncBusy=false;
   function makeId(){return "obra-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
   function clone(value){return JSON.parse(JSON.stringify(value));}
   try{
@@ -412,11 +472,16 @@ window.HAI_CATALOG={
   var money=function(n,c){try{return new Intl.NumberFormat("es-EC",{style:"currency",currency:c||"USD",maximumFractionDigits:0}).format(Number(n)||0);}catch(e){return nfmt(n)+" "+(c||"USD");}};
   var persist=function(){
     if(!data.project)return false;
-    data.id=data.id||makeId();
+    if(!data.id){data.id=makeId();if(authUser&&!data.project.sampleKey)data.ownerUsername=authUser.username;}
+    if(authUser&&!data.project.sampleKey&&!data.ownerUsername)data.ownerUsername=authUser.username;
+    data.updatedAt=new Date().toISOString();
+    if(authUser&&!data.project.sampleKey&&data.ownerUsername===authUser.username)data.syncState="pending";
     var at=portfolio.projects.findIndex(function(p){return p.id===data.id;});
     if(at<0)portfolio.projects.push(data);else portfolio.projects[at]=data;
     portfolio.activeId=data.id;
-    try{localStorage.setItem(KEY,JSON.stringify(portfolio));renderPortfolio();return true;}catch(e){return false;}
+    var ok=false;try{localStorage.setItem(KEY,JSON.stringify(portfolio));renderPortfolio();ok=true;}catch(e){ok=false;}
+    if(ok&&authUser&&!data.project.sampleKey&&data.ownerUsername===authUser.username)queueProjectSync(data);
+    return ok;
   };
   var toast=function(msg){var el=$("toast");el.textContent=msg;el.classList.add("show");window.setTimeout(function(){el.classList.remove("show");},2400);};
   var show=function(id){["homeView","setupView","appView","dayView"].forEach(function(key){$(key).classList.toggle("hidden",key!==id);});window.scrollTo(0,0);};
@@ -493,9 +558,10 @@ window.HAI_CATALOG={
   }
   function renderPortfolio(){
     var chips=$("savedProjects"),picker=$("projectSelect");
-    if(chips)chips.innerHTML=portfolio.projects.map(function(p){return '<button class="saved-project" type="button" data-project-id="'+esc(p.id)+'">▦ '+esc(p.project.name)+'</button>';}).join("");
+    var visibleProjects=portfolio.projects.filter(function(p){return !p.ownerUsername||(authUser&&p.ownerUsername===authUser.username);});
+    if(chips)chips.innerHTML=visibleProjects.map(function(p){return '<button class="saved-project" type="button" data-project-id="'+esc(p.id)+'">▦ '+esc(p.project.name)+'</button>';}).join("");
     if(picker){
-      picker.innerHTML=portfolio.projects.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.project.name)+'</option>';}).join("");
+      picker.innerHTML=visibleProjects.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.project.name)+'</option>';}).join("");
       picker.value=data.id||portfolio.activeId||"";
     }
   }
@@ -805,7 +871,86 @@ window.HAI_CATALOG={
   function syncStatementCarousel(){if(!statementTrack||!statementTrack.clientWidth)return;statementIndex=Math.max(0,Math.min(statementCards.length-1,Math.round(statementTrack.scrollLeft/statementTrack.clientWidth)));statementCards.forEach(function(card,index){card.setAttribute("aria-hidden",index===statementIndex?"false":"true");});statementDots.forEach(function(dot,index){dot.setAttribute("aria-pressed",index===statementIndex?"true":"false");});}
   function goToStatement(index){if(!statementTrack||!statementCards.length)return;var next=(index+statementCards.length)%statementCards.length;statementTrack.scrollTo({left:next*statementTrack.clientWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
   if(statementTrack){statementTrack.addEventListener("scroll",function(){if(statementScrollFrame)return;statementScrollFrame=true;window.requestAnimationFrame(function(){syncStatementCarousel();statementScrollFrame=false;});});$("statementPrev").addEventListener("click",function(){goToStatement(statementIndex-1);});$("statementNext").addEventListener("click",function(){goToStatement(statementIndex+1);});statementDots.forEach(function(dot){dot.addEventListener("click",function(){goToStatement(Number(dot.dataset.statementIndex));});});window.addEventListener("resize",syncStatementCarousel);syncStatementCarousel();}
+  function queueProjectSync(project){
+    if(!authUser||!project||project.ownerUsername!==authUser.username||!project.project||project.project.sampleKey)return;
+    remoteSyncPending=clone(project);
+    if(remoteSyncTimer)window.clearTimeout(remoteSyncTimer);
+    remoteSyncTimer=window.setTimeout(flushProjectSync,500);
+  }
+  function flushProjectSync(){
+    remoteSyncTimer=0;
+    if(remoteSyncBusy||!remoteSyncPending||!authUser)return;
+    var snapshot=remoteSyncPending;remoteSyncPending=null;remoteSyncBusy=true;
+    fetch("/api/projects",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:snapshot.id,project:snapshot.project,tasks:snapshot.tasks||[],materials:snapshot.materials||[],logs:snapshot.logs||[]})})
+      .then(function(response){return response.json().catch(function(){return {};}).then(function(body){if(!response.ok)throw new Error(body.error||"No se pudo sincronizar la obra.");return body;});})
+      .then(function(result){var saved=portfolio.projects.find(function(item){return item.id===snapshot.id;});if(saved&&saved.updatedAt===snapshot.updatedAt&&saved.ownerUsername===authUser.username){saved.syncState="synced";if(result.updatedAt)saved.updatedAt=result.updatedAt;try{localStorage.setItem(KEY,JSON.stringify(portfolio));}catch(e){}}})
+      .catch(function(error){toast(error.message||"No se pudo sincronizar la obra. Los cambios siguen guardados en este dispositivo.");})
+      .finally(function(){remoteSyncBusy=false;if(remoteSyncPending)flushProjectSync();});
+  }
+  function syncProjectsFromServer(){
+    if(!authUser)return Promise.resolve();
+    return fetch("/api/projects",{credentials:"same-origin"}).then(function(response){return response.json().then(function(body){if(!response.ok)throw new Error(body.error||"No se pudieron cargar las obras.");return body;});}).then(function(result){
+      if(!Array.isArray(result.projects))return;
+      result.projects.forEach(function(remote){
+        if(remote.is_sample)return;
+        var id=String(remote.client_id||remote.id||"");if(!id)return;
+        var local={id:id,ownerUsername:authUser.username,updatedAt:remote.updated_at||"",syncState:"synced",project:{name:remote.name||"Obra",type:remote.type||"Vivienda nueva",location:remote.location||"",area:Number(remote.area)||0,areaUnit:remote.area_unit||"m²",scope:remote.scope||"",start:remote.start_date||"",crew:Number(remote.crew)||0,hours:Number(remote.hours)||0,currency:remote.currency||"USD",laborRate:Number(remote.labor_rate)||0,budget:Number(remote.budget)||0},tasks:(remote.project_activities||[]).map(function(item){return {name:item.name,qty:Number(item.qty)||0,unit:item.unit||"unid.",rate:Number(item.rate)||0,done:Number(item.done)||0};}),materials:(remote.project_materials||[]).map(function(item){return {name:item.name,qty:Number(item.qty)||0,unit:item.unit||"unid.",price:Number(item.price)||0,stock:Number(item.stock)||0};}),logs:(remote.daily_reports||[]).map(function(item){return {date:item.report_date,task:item.task_name,qty:Number(item.qty)||0,unit:item.unit||"",people:Number(item.people)||0,hours:Number(item.hours)||0,cost:Number(item.cost)||0,notes:item.notes||"",consumed:item.consumed||{}};})};
+        var existingIndex=portfolio.projects.findIndex(function(item){return item.id===id;});
+        if(existingIndex<0)portfolio.projects.push(local);else if(portfolio.projects[existingIndex].syncState==="pending")queueProjectSync(portfolio.projects[existingIndex]);else portfolio.projects[existingIndex]=local;
+      });
+      try{localStorage.setItem(KEY,JSON.stringify(portfolio));}catch(e){}
+      renderPortfolio();
+    }).catch(function(error){toast(error.message||"No se pudieron cargar tus obras guardadas.");});
+  }
+  function initAuthAndSync(){
+    var nav=document.querySelector(".toplinks"),navStart=$("navStart"),openBtn=$("authOpenBtn");
+    if(!openBtn&&nav){openBtn=document.createElement("button");openBtn.className="auth-btn";openBtn.id="authOpenBtn";openBtn.type="button";openBtn.innerHTML='<span aria-hidden="true">♙</span><span id="authOpenLabel">Mi cuenta</span>';if(navStart)nav.insertBefore(openBtn,navStart);else nav.appendChild(openBtn);}
+    var dialog=$("authDialog"),form=$("authForm"),usernameInput=$("authUsername"),passwordInput=$("authPassword"),message=$("authMsg"),submit=$("authSubmitBtn"),loginTab=$("tabLogin"),registerTab=$("tabRegister"),close=$("authCloseBtn"),logout=$("authLogoutBtn"),sessionBox=$("authSessionBox"),mode="login";
+    var label=$("authOpenLabel");
+    function renderAuth(){
+      var logged=Boolean(authUser&&authUser.username);
+      if(openBtn){openBtn.classList.toggle("logged",logged);openBtn.setAttribute("aria-label",logged?"Cuenta de @"+authUser.username:"Iniciar sesión o crear cuenta");}
+      if(label)label.textContent=logged?"@"+authUser.username:"Mi cuenta";
+      if(form)form.classList.toggle("hidden",logged);
+      if(sessionBox)sessionBox.classList.toggle("hidden",!logged);
+      if(loginTab)loginTab.classList.toggle("hidden",logged);
+      if(registerTab)registerTab.classList.toggle("hidden",logged);
+      if($("authTitle"))$("authTitle").textContent=logged?"Cuenta conectada":(mode==="register"?"Crea tu cuenta":"Accede a tus obras");
+      if($("authSubtitle"))$("authSubtitle").textContent=logged?"Tus obras privadas se sincronizan con esta cuenta. Abre y guarda las obras locales que quieras subir.":"Guarda y sincroniza tus proyectos para continuar desde otro dispositivo.";
+      if(logged){$("authActiveUser").textContent="@"+authUser.username;$("authSessionCode").textContent=authUser.session_code||"—";}
+    }
+    function setMode(next){
+      mode=next;loginTab.classList.toggle("active",mode==="login");registerTab.classList.toggle("active",mode==="register");
+      loginTab.setAttribute("aria-selected",String(mode==="login"));registerTab.setAttribute("aria-selected",String(mode==="register"));
+      passwordInput.autocomplete=mode==="register"?"new-password":"current-password";passwordInput.minLength=mode==="register"?8:1;
+      submit.textContent=mode==="register"?"Crear cuenta":"Iniciar sesión";message.textContent="";message.classList.remove("ok");renderAuth();
+    }
+    if(openBtn)openBtn.addEventListener("click",function(){if(dialog&&!dialog.open)dialog.showModal();});
+    if(close)close.addEventListener("click",function(){dialog.close();});
+    if(loginTab)loginTab.addEventListener("click",function(){setMode("login");});
+    if(registerTab)registerTab.addEventListener("click",function(){setMode("register");});
+    if($("authTogglePwd"))$("authTogglePwd").addEventListener("click",function(){var visible=passwordInput.type==="password";passwordInput.type=visible?"text":"password";this.textContent=visible?"Ocultar":"Mostrar";});
+    if(form)form.addEventListener("submit",function(event){
+      event.preventDefault();message.textContent="";message.classList.remove("ok");submit.disabled=true;
+      fetch("/api/auth",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:mode,username:usernameInput.value.trim(),password:passwordInput.value})})
+        .then(function(response){return response.json().catch(function(){return {};}).then(function(body){if(!response.ok)throw new Error(body.error||"Error de autenticación.");return body;});})
+        .then(function(result){authUser=result.user;passwordInput.value="";message.classList.add("ok");message.textContent="Cuenta conectada como @"+authUser.username+".";renderAuth();renderPortfolio();toast("Sesión iniciada. Cargando tus obras…");return syncProjectsFromServer();})
+        .catch(function(error){message.textContent=error.message||"No se pudo conectar con el servidor.";})
+        .finally(function(){submit.disabled=false;});
+    });
+    if(logout)logout.addEventListener("click",function(){
+      var previousUser=authUser&&authUser.username;
+      fetch("/api/auth",{method:"DELETE",credentials:"same-origin"}).catch(function(){}).finally(function(){
+        authUser=null;remoteSyncPending=null;if(remoteSyncTimer)window.clearTimeout(remoteSyncTimer);remoteSyncTimer=0;
+        if(data.ownerUsername===previousUser){data=blank;portfolio.activeId=null;show("homeView");}
+        form.reset();setMode("login");renderPortfolio();renderAuth();toast("Sesión cerrada.");
+      });
+    });
+    renderAuth();
+    fetch("/api/auth",{credentials:"same-origin"}).then(function(response){return response.ok?response.json():{user:null};}).then(function(result){authUser=result.user||null;renderAuth();renderPortfolio();if(authUser)syncProjectsFromServer();}).catch(function(){authUser=null;renderAuth();renderPortfolio();});
+  }
   var storedTheme=localStorage.getItem("obra-clara-theme")||"light";document.documentElement.dataset.theme=storedTheme;
+  initAuthAndSync();
   renderPortfolio();
   setWizardStep(1);
   if(data.project){render();show("appView");}else{seedFormRows();show("homeView");}

@@ -1,4 +1,7 @@
 .netlify
 .env
 node_modules
+dist
 .DS_Store
+Assemblai-Hackathon-Project-frontend-abraham.zip
+*.updated.zip

@@ -2,22 +2,24 @@
 
 Solución web + asistente conversacional para el hackathon **ConstruThon (AECODE)** enfocada en el sector **AEC** (Arquitectura, Ingeniería y Construcción).
 
-> **Aviso de privacidad y datos sintéticos (Art. 2.7 y 7.5):** Todo el contenido precargado (`Casa Patio`, `Casa en la playa`, `Casa de 2 pisos`, `Edificio pequeño`) utiliza **exclusivamente datos ficticios/sintéticos** de demostración. No se almacenan datos personales, credenciales, ni información real de empresas o clientes en este repositorio.
+> **Aviso de datos:** Las obras precargadas (`Casa Patio`, `Casa en la playa`, `Casa de 2 pisos`, `Edificio pequeño`) usan datos sintéticos de demostración. Si una persona crea una cuenta y activa Supabase, las credenciales protegidas y los proyectos que registre se almacenan allí; no se guardan claves privadas en el HTML público ni en este repositorio.
 
 ---
 
 ## Despliegue
 
-La guía para publicar en Cloudflare Pages está en [CLOUDFLARE.md](CLOUDFLARE.md). El frontend se publica desde `frontend-abraham`; las funciones de Pages mantienen los endpoints `/api/chat` y `/api/config`. Configura los secretos de Cloudflare antes de probar el asistente.
+Para Cloud Run, extrae el ZIP y despliega desde la carpeta que contiene `Dockerfile` usando `gcloud run deploy --source .`. El contenedor Node sirve la interfaz y las rutas API en el mismo origen. La guía está en [CLOUD-RUN.md](CLOUD-RUN.md). No subas secretos al ZIP.
+
+La versión también conserva Cloudflare Pages Functions para `/api/auth`, `/api/chat`, `/api/config` y `/api/projects`; su guía está en [CLOUDFLARE.md](CLOUDFLARE.md).
 
 ## Guía de prueba rápida
 
-1. Abre la URL que Cloudflare Pages asigne al proyecto después del primer despliegue.
+1. Abre la URL asignada a la publicación.
 2. Si aparece la intro animada, pulsa desplázate hacia abajo para entrar.
 3. En la portada, haz clic en **Ver una obra de ejemplo** o en una tarjeta de muestra, como **Casa Patio** o **Edificio pequeño**, para explorar KPIs, avance de actividades, inventario de materiales y partes diarios.
 
 ## Ramas
 
 - `main`: rama principal de integración.
-- `backend-omar`: trabajo de backend de Omar.
+- `Omar-Backend`: integración backend y ZIP original de Omar (Git no admite espacios en los nombres de ramas).
 - `frontend-abraham`: trabajo del frontend y despliegue inicial en Cloudflare.
