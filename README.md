@@ -1,4 +1,4 @@
-# HAI — Planificación y Seguimiento de Obras AEC
+# Assemblai — Gestión de Obras AEC
 
 Solución web + asistente conversacional para el hackathon **ConstruThon (AECODE)** enfocada en el sector **AEC** (Arquitectura, Ingeniería y Construcción).
 
@@ -13,7 +13,7 @@ La guía para publicar en Cloudflare Pages está en [CLOUDFLARE.md](CLOUDFLARE.m
 ## Guía de prueba rápida
 
 1. Abre la URL que Cloudflare Pages asigne al proyecto después del primer despliegue.
-2. Si aparece la intro animada, pulsa **Saltar animación** o **Entrar a HAI**.
+2. Si aparece la intro animada, pulsa desplázate hacia abajo para entrar.
 3. En la portada, haz clic en **Ver una obra de ejemplo** o en una tarjeta de muestra, como **Casa Patio** o **Edificio pequeño**, para explorar KPIs, avance de actividades, inventario de materiales y partes diarios.
 
 ## Ramas

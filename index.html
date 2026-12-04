@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5f0">
-<title>HAI — Tu obra, paso a paso</title>
+<title>Assemblai — Tu obra, paso a paso</title>
 <style>
 :root{--paper:#f6f4ed;--white:#fffefa;--ink:#24342d;--muted:#68746d;--line:#dce0d8;--orange:#2f594a;--orange-dark:#806644;--green:#456b58;--amber:#ad8045;--shadow:0 18px 50px #1f2a2410;--radius:20px;font-family:Arial,Helvetica,sans-serif;color:var(--ink);font-synthesis:none}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);min-width:320px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e66b4380;outline-offset:3px}.hidden{display:none!important}
@@ -151,10 +151,10 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 .intro-building-motion{position:absolute;z-index:2;height:min(94vh,1000px);aspect-ratio:667/1000;max-width:86vw;bottom:0;left:50%;transform:translate3d(calc(-50% + var(--pointer-x,0px)),var(--pointer-y,0px),0) rotateX(var(--pointer-tilt-x,0deg)) rotateY(var(--pointer-tilt-y,0deg));transform-origin:50% 82%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.7,.2,1);animation:buildingArrive .85s ease-out both;will-change:transform}
 .intro-building-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 24px 40px #0007);transform-origin:50% 88%;animation:buildingFloat 6.2s ease-in-out infinite;will-change:transform}
 .intro-copy{position:absolute;z-index:2;left:50%;bottom:clamp(80px,15vh,145px);transform:translateX(-50%);text-align:center;white-space:nowrap;opacity:1;visibility:visible;animation:none}
-.intro-copy h1{font-size:clamp(58px,10vw,132px);line-height:.88;letter-spacing:-.065em;margin:0;color:#f4f0e6;text-shadow:0 8px 26px #101b19a8}.intro-copy h1 .name-letter{display:inline-block;opacity:0;transform:translateY(.28em) scale(.97)}.intro-copy h1 .name-accent{color:#c6a976}.cinematic-intro.interaction-started .intro-copy h1 .name-letter{animation:nameLetterIn .46s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--letter-index) * 38ms + 90ms)}
-.intro-hint{position:absolute;z-index:3;bottom:25px;left:50%;transform:translate(-50%,12px);margin:0;color:#ded8c6;font-size:13px;letter-spacing:.04em;white-space:nowrap;opacity:0}.cinematic-intro.interaction-started .intro-hint{animation:hintTextIn .42s ease .76s forwards}.intro-hint span{display:inline-block;margin-left:7px;color:#d7bd7d;animation:hintNudge 1.3s ease-in-out infinite}
+.intro-copy h1{font-size:clamp(36px,10vw,132px);line-height:.98;letter-spacing:-.065em;margin:0;color:#f4f0e6;text-shadow:0 8px 26px #101b19a8}.intro-copy h1 .name-letter{display:inline-block;opacity:0;transform:translateY(.28em) scale(.97)}.intro-copy h1 .name-accent{color:#c6a976}.cinematic-intro.interaction-started .intro-copy h1 .name-letter{animation:nameLetterIn .46s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--letter-index) * 38ms + 90ms)}
+.intro-hint{position:absolute;z-index:3;bottom:25px;left:50%;width:min(92vw,560px);transform:translate(-50%,12px);margin:0;color:#ded8c6;font-size:13px;line-height:1.45;letter-spacing:.04em;text-align:center;white-space:normal;opacity:0}.cinematic-intro.interaction-started .intro-hint{animation:hintTextIn .42s ease .76s forwards}.intro-hint span{display:inline-block;margin-left:7px;color:#d7bd7d;animation:hintNudge 1.3s ease-in-out infinite}
 @keyframes buildingArrive{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}@keyframes buildingFloat{0%,100%{transform:translateY(0) rotateZ(-.15deg) scale(1)}50%{transform:translateY(-13px) rotateZ(.35deg) scale(1.012)}}@keyframes hintNudge{50%{transform:translateY(5px)}}@keyframes nameLetterIn{to{opacity:1;transform:translateY(0) scale(1)}}@keyframes hintTextIn{to{opacity:.92;transform:translate(-50%,0)}}
-@media(max-width:600px){.intro-building-motion{height:78vh;max-width:100vw;bottom:8vh}.intro-building-shadow{width:74vw;bottom:8vh}.intro-copy{bottom:22vh}.intro-hint{font-size:11px;bottom:20px}}
+@media(max-width:600px){.intro-building-motion{height:78vh;max-width:100vw;bottom:8vh}.intro-building-shadow{width:74vw;bottom:8vh}.intro-copy{left:0;right:0;bottom:20vh;padding-inline:12px;white-space:normal}.intro-copy h1{font-size:clamp(36px,12vw,64px);letter-spacing:-.07em}.intro-hint{font-size:12px;bottom:18px;width:calc(100% - 36px)}.brand-logo{width:40px;height:40px}.brand strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.intro-building-motion,.intro-building-image,.intro-hint span,.intro-copy h1 .name-letter,.intro-hint{animation:none!important;transition:none!important}.cinematic-intro{transition:none!important}.intro-building-motion{opacity:1}.intro-copy h1 .name-letter{opacity:1;transform:none}.intro-hint{opacity:.92;transform:translateX(-50%)}}
 
 body.intro-locked{overflow:hidden}
@@ -162,7 +162,7 @@ body.intro-locked{overflow:hidden}
 </head>
 <body>
 <header class="topbar">
-  <button class="brand" type="button" id="goHome" aria-label="Volver al inicio de HAI"><img class="brand-logo" src="logo Hai.jpg" alt=""><span><strong>HAI</strong><small>PLANIFICACIÓN · SEGUIMIENTO</small></span></button>
+  <button class="brand" type="button" id="goHome" aria-label="Volver al inicio de Assemblai"><img class="brand-logo" src="logo-assemblai.jpg" alt=""><span><strong>Assemblai</strong><small>PLANIFICACIÓN · SEGUIMIENTO</small></span></button>
   <nav class="toplinks" aria-label="Navegación principal"><a href="#como-funciona">Cómo funciona</a><a href="#prototipo">El prototipo</a><button class="wa-bot-btn" id="waBotOpen" type="button" command="show-modal" commandfor="waBotDialog" aria-label="Abrir Bot de WhatsApp"><img src="data:image/jpeg;base64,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" alt="" width="28" height="28"><span>Bot de WhatsApp</span></button><button class="top-action" id="navStart">＋ Registrar obra</button></nav>
 </header>
 <section class="cinematic-intro" id="cinematicIntro" role="dialog" aria-modal="true" tabindex="-1" aria-label="Assemblai. Desplázate para entrar">
@@ -177,7 +177,7 @@ body.intro-locked{overflow:hidden}
       <div class="hero">
         <span class="eyebrow"><i class="dot"></i> ORGANIZA TU OBRA PASO A PASO</span>
         <h1>De la planificación<br><em>al avance diario.</em></h1>
-        <p>Registra tu proyecto, prepara un plan sencillo y anota cada jornada. HAI reúne el avance, los materiales y los costos en un solo lugar.</p>
+        <p>Registra tu proyecto, prepara un plan sencillo y anota cada jornada. Assemblai reúne el avance, los materiales y los costos en un solo lugar.</p>
         <div class="hero-actions"><button class="btn primary" id="createNew">Registrar mi obra <span aria-hidden="true">→</span></button><button class="btn" id="exploreDemo">Ver una obra de ejemplo</button></div>
         <span class="hero-note">Empieza con lo que sabes. Puedes completar o cambiar los datos después.</span>
       </div>
@@ -211,7 +211,7 @@ body.intro-locked{overflow:hidden}
         <div class="intro-item"><div class="intro-icon">▤</div><div><b>Jornadas conectadas</b><p>Cada parte diario actualiza las cantidades ejecutadas y el historial.</p></div></div>
         <div class="intro-item"><div class="intro-icon">◷</div><div><b>Supuestos transparentes</b><p>Las cifras son ilustrativas y se calculan desde datos ingresados.</p></div></div>
       </div>
-      <footer class="foot"><span>HAI · Organiza una obra paso a paso</span><span>Precios orientativos · Confirma proveedor y ubicación <button class="replay-intro" data-replay-intro>Ver animación de entrada</button></span></footer>
+      <footer class="foot"><span>Assemblai · Organiza una obra paso a paso</span><span>Precios orientativos · Confirma proveedor y ubicación <button class="replay-intro" data-replay-intro>Ver animación de entrada</button></span></footer>
     </div>
   </section>
   <section id="setupView" class="hidden">
@@ -294,7 +294,7 @@ body.intro-locked{overflow:hidden}
       <div id="activitiesTab" class="hidden"><article class="panel panel-pad"><div class="panel-title"><h2>Actividades</h2><span>Plan frente a ejecución</span></div><div id="activityTable"></div></article></div>
       <div id="materialsTab" class="hidden"><div class="board-grid"><article class="panel panel-pad"><div class="panel-title"><h2>Control de materiales</h2><span>Existencia inicial − consumo registrado</span></div><div id="materialsFull"></div></article><article class="panel panel-pad"><div class="panel-title"><h2>Costos de referencia</h2><span>Datos ingresados</span></div><div id="costFacts"></div></article></div></div>
       <div id="logsTab" class="hidden"><article class="panel panel-pad"><div class="panel-title"><h2>Bitácora diaria</h2><span id="logCount">0 jornadas</span></div><div id="logs"></div></article></div>
-      <footer class="foot"><span>HAI · Demo local</span><button class="btn small" id="exportBtn">Exportar resumen .txt</button><span>Los cambios se guardan en este navegador. <button class="replay-intro" data-replay-intro>Ver animación</button></span></footer>
+      <footer class="foot"><span>Assemblai · Demo local</span><button class="btn small" id="exportBtn">Exportar resumen .txt</button><span>Los cambios se guardan en este navegador. <button class="replay-intro" data-replay-intro>Ver animación</button></span></footer>
     </div>
   </section>
   <section id="dayView" class="hidden">
@@ -320,7 +320,7 @@ body.intro-locked{overflow:hidden}
     <div class="wa-head-info">
       <img src="data:image/jpeg;base64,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" alt="" width="36" height="36">
       <div>
-        <h1 id="waBotTitle">Bot de WhatsApp · HAI</h1>
+        <h1 id="waBotTitle">Bot de WhatsApp · Assemblai</h1>
         <p id="waBotSubtitle">Obra activa: Edificio pequeño · Uso seguro</p>
       </div>
     </div>
@@ -638,7 +638,7 @@ window.HAI_CATALOG={
       return "OBRA ACTIVA:\nNombre: "+p.name+"\nTipo: "+p.type+"\nUbicación: "+p.location+"\nÁrea: "+p.area+" "+p.areaUnit+"\nAlcance: "+p.scope+"\nInicio: "+p.start+" | Cuadrilla: "+p.crew+" personas | Jornada: "+p.hours+"h | Presupuesto: $"+p.budget+" "+p.currency+"\n\nACTIVIDADES:\n"+tasks+"\n\nMATERIALES:\n"+mats+"\n\nÚLTIMOS PARTES DIARIOS:\n"+logs;
     }
     function buildSystemPrompt(){
-      return "Eres el Bot de WhatsApp oficial de HAI. Responde en español, claro, amable y profesional.\n\nNORMAS ESTRICTAS ANTI-BAN DE WHATSAPP:\n1. Responde SOLO a lo que el usuario pregunta; nunca envíes spam, publicidad, cadenas ni mensajes no solicitados.\n2. Mantén respuestas cortas y escaneables (máximo 4 a 6 líneas o viñetas concretas) para simular conversación humana natural.\n3. No repitas exactamente las mismas frases ni envíes enlaces externos sospechosos.\n4. Nunca solicites contraseñas, códigos OTP ni datos bancarios.\n5. Usa únicamente los datos reales de la obra; si un dato no existe, dilo con honestidad.\n\n"+getBuildingContext();
+      return "Eres el Bot de WhatsApp oficial de Assemblai. Responde en español, claro, amable y profesional.\n\nNORMAS ESTRICTAS ANTI-BAN DE WHATSAPP:\n1. Responde SOLO a lo que el usuario pregunta; nunca envíes spam, publicidad, cadenas ni mensajes no solicitados.\n2. Mantén respuestas cortas y escaneables (máximo 4 a 6 líneas o viñetas concretas) para simular conversación humana natural.\n3. No repitas exactamente las mismas frases ni envíes enlaces externos sospechosos.\n4. Nunca solicites contraseñas, códigos OTP ni datos bancarios.\n5. Usa únicamente los datos reales de la obra; si un dato no existe, dilo con honestidad.\n\n"+getBuildingContext();
     }
     function appendMsg(role,text){
       var div=document.createElement("div");
@@ -714,7 +714,7 @@ window.HAI_CATALOG={
       var active=(data&&data.project)?data:sampleData("building");
       $("waBotSubtitle").textContent="Obra activa: "+active.project.name+" · Uso seguro";
       if(!messagesEl.children.length){
-        appendMsg("bot","👋 ¡Hola! Soy el Bot de WhatsApp de HAI.\nEstoy consultando la obra \""+active.project.name+"\" ("+active.project.location+"). ¿Qué deseas revisar?");
+        appendMsg("bot","👋 ¡Hola! Soy el Bot de WhatsApp de Assemblai.\nEstoy consultando la obra \""+active.project.name+"\" ("+active.project.location+"). ¿Qué deseas revisar?");
       }
     });
     form.addEventListener("submit",function(e){
@@ -734,7 +734,7 @@ window.HAI_CATALOG={
   function setIntroProgress(next){
     introProgress=Math.max(0,Math.min(1,next));
     intro.style.setProperty("--reveal-y",(-window.innerHeight*introProgress).toFixed(1)+"px");
-    intro.style.opacity=(1-Math.min(1,introProgress*1.2)).toFixed(3);
+    intro.style.opacity=(1-Math.min(1,Math.max(0,(introProgress-.72)/.28))).toFixed(3);
     var complete=introProgress>=.999;
     introDismissed=complete;
     intro.classList.toggle("dismissed",complete);
@@ -743,7 +743,7 @@ window.HAI_CATALOG={
     if(page)page.inert=!complete;
   }
   function replayIntro(){window.scrollTo(0,0);setIntroProgress(0);intro.focus();}
-  function onIntroWheel(e){if(introProgress<1){e.preventDefault();setIntroProgress(introProgress+e.deltaY/Math.max(480,window.innerHeight*.82));}}
+  function onIntroWheel(e){if(introProgress<1){e.preventDefault();var unit=e.deltaMode===1?16:e.deltaMode===2?window.innerHeight:1;setIntroProgress(introProgress+e.deltaY*unit/Math.max(480,window.innerHeight*.82));}}
   window.addEventListener("wheel",onIntroWheel,{passive:false});
   window.addEventListener("keydown",function(e){
     var down=["ArrowDown","PageDown"," "].indexOf(e.key)>=0,up=["ArrowUp","PageUp"].indexOf(e.key)>=0;
