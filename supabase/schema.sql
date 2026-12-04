@@ -31,15 +31,26 @@ create table if not exists public.projects (
   area_unit text not null default 'm²',
   scope text not null default '',
   start_date date,
+  estimated_end_date date,
+  client_name text not null default '',
+  contractor_name text not null default '',
+  director_name text not null default '',
   crew integer not null default 0,
   hours numeric not null default 0,
   currency text not null default 'USD',
   labor_rate numeric not null default 0,
   budget numeric not null default 0,
   is_sample boolean not null default false,
+  personnel jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.projects add column if not exists estimated_end_date date;
+alter table public.projects add column if not exists client_name text not null default '';
+alter table public.projects add column if not exists contractor_name text not null default '';
+alter table public.projects add column if not exists director_name text not null default '';
+alter table public.projects add column if not exists personnel jsonb not null default '[]'::jsonb;
 
 create table if not exists public.project_activities (
   id uuid primary key default gen_random_uuid(),
@@ -71,9 +82,12 @@ create table if not exists public.daily_reports (
   people integer not null default 0,
   hours numeric not null default 0,
   cost numeric not null default 0,
+  cost_breakdown jsonb not null default '{}'::jsonb,
   notes text not null default '',
   consumed jsonb not null default '{}'::jsonb
 );
+
+alter table public.daily_reports add column if not exists cost_breakdown jsonb not null default '{}'::jsonb;
 
 create index if not exists projects_username_updated_idx on public.projects (username, updated_at desc);
 create index if not exists project_activities_project_idx on public.project_activities (project_id);

@@ -4,7 +4,7 @@ El paquete incluye un servidor HTTP pequeño en Node.js y un `Dockerfile`; no ne
 
 ## Preparar la base
 
-1. En Supabase, revisa las tablas actuales antes de ejecutar `supabase/schema.sql`. La migración crea el esquema de referencia para usuarios, obras, actividades, materiales y partes diarios.
+1. En Supabase, revisa las tablas actuales y aplica `supabase/schema.sql`. Incluye migraciones idempotentes para fecha estimada de fin, cliente, contratista, director, personal asignado y desglose de costo de cada parte diario.
 2. Guarda `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET` y `GROQ_API_KEY` en Secret Manager. El `.env.example` solo contiene marcadores y no valores reales.
 3. Configura `SUPABASE_URL`, `GROQ_MODEL` y, si corresponde, `WHATSAPP_NUMBER` como variables del servicio.
 
@@ -27,6 +27,8 @@ Sustituye `REGION`, `YOUR_PROJECT` y los nombres de secretos por los de tu proye
 
 Cloud Run entrega `PORT` al contenedor. `server.mjs` escucha en `0.0.0.0` usando ese valor, con 8080 como valor local predeterminado. El ZIP es el código fuente: extraerlo es el primer paso; el despliegue se ejecuta desde la carpeta extraída o desde la raíz del repositorio.
 
+El botón principal del resumen genera el libro de obra semanal o mensual como PDF local en el navegador. Los partes anteriores al nuevo desglose conservan su total y se identifican en el informe como gasto sin detalle. La estimación diaria se calcula con cantidades consumidas, precios unitarios guardados y tarifa laboral diaria por persona proporcional a las horas registradas; la persona responsable revisa y confirma antes de guardar.
+
 ## Ejecución local opcional
 
-Con Node.js 22 y los valores de entorno configurados, inicia el servidor con `npm start`. Abre `http://localhost:8080`. Sin Supabase y Groq configurados, la interfaz se sirve, pero las cuentas, sincronización y chat mostrarán que el servicio requiere configuración.
+Con Node.js 22 y los valores de entorno configurados, ejecuta `npm ci`, `npm run build` y `npm start`. Abre `http://localhost:8080`. Sin Supabase y Groq configurados, la interfaz se sirve, pero las cuentas, sincronización y chat mostrarán que el servicio requiere configuración.

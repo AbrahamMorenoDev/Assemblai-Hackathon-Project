@@ -252,6 +252,9 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
   @media(max-width:760px){.auth-btn{padding:8px 10px;font-size:12px}.auth-card{padding:26px 22px}}
   @media(max-width:420px){.auth-btn{width:32px;height:32px;padding:0;justify-content:center;border-radius:50%}.auth-btn>span:nth-child(2){display:none}.toplinks>a[href="#prototipo"]{display:none}}
 </style>
+<style>
+.book-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:0 0 16px;border-color:#d8e5dc;background:linear-gradient(115deg,#f4f8f3,#fff)}.book-cta h2{font-size:16px;margin:0 0 4px}.book-cta p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}.book-cta .btn{min-height:48px;white-space:nowrap}.personnel-head,.personnel-row{display:grid;grid-template-columns:120px minmax(0,1fr) 42px;gap:8px;align-items:center}.personnel-head{margin:12px 0 6px;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.6px}.personnel-row{margin:7px 0}.personnel-row input{width:100%;min-width:0;border:1px solid var(--line);background:#fcfcfa;border-radius:10px;padding:10px;color:var(--ink);font-size:12px}.personnel-row .remove-row{width:40px;height:40px}.day-cost-summary{display:grid;gap:8px;margin-top:12px}.day-cost-row{display:flex;justify-content:space-between;gap:12px;font-size:12px}.day-cost-row span{color:var(--muted)}.day-cost-row.total{padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:800;color:var(--ink)}.cost-calc-status{min-height:18px;margin:9px 0 0;color:var(--muted);font-size:11px}.cost-calc-status.warn{color:#9a4c24}.book-dialog{width:min(560px,calc(100% - 28px));max-width:none;border:1px solid var(--line);border-radius:22px;padding:0;background:var(--paper);color:var(--ink);box-shadow:0 30px 90px #14201950}.book-dialog::backdrop{background:#10231dcc;backdrop-filter:blur(4px)}.book-dialog-inner{padding:24px}.book-dialog-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:18px}.book-dialog-head h2{margin:0;font-size:22px}.book-dialog-head p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.book-dialog-close{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:white;color:var(--ink);font-size:18px}.book-dialog-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.book-dialog-fields label{display:grid;gap:7px;font-size:11px;font-weight:700}.book-dialog-fields select,.book-dialog-fields input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:white;color:var(--ink);font:inherit}.book-dialog-preview{margin:16px 0;padding:14px;border-radius:12px;background:#edf3ee;display:grid;gap:5px;font-size:12px}.book-dialog-preview strong{font-size:14px}.book-dialog-actions{display:flex;justify-content:flex-end;gap:9px}.book-dialog-actions .btn{min-height:46px}@media(max-width:600px){.book-cta{align-items:stretch;flex-direction:column}.book-cta .btn{width:100%}.book-dialog-inner{padding:19px}.book-dialog-fields{grid-template-columns:1fr}.book-dialog-actions{flex-direction:column-reverse}.book-dialog-actions .btn{width:100%}.personnel-head,.personnel-row{grid-template-columns:86px minmax(0,1fr) 42px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -557,6 +560,10 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
               <div class="field"><label for="pArea">Tamaño / alcance <span>(opcional)</span></label><input id="pArea" type="number" min="0" step="0.01" placeholder="240"></div>
               <div class="field"><label for="pAreaUnit">Unidad del alcance</label><select id="pAreaUnit"><option>m²</option><option>m³</option><option>m</option><option>cm</option><option>mm</option><option>km</option><option>ft²</option><option>ft³</option><option>ft</option><option>in (pulg.)</option><option>yd</option><option>ha</option><option>unidades</option></select></div>
               <div class="field"><label for="pStart">Inicio previsto</label><input id="pStart" type="date"></div>
+              <div class="field"><label for="pEnd">Fecha estimada de finalización</label><input id="pEnd" type="date"></div>
+              <div class="field"><label for="pOwner">Propietario / cliente</label><input id="pOwner" placeholder="Nombre del cliente"></div>
+              <div class="field"><label for="pContractor">Contratista</label><input id="pContractor" placeholder="Persona o empresa responsable"></div>
+              <div class="field"><label for="pDirector">Director / residente de obra</label><input id="pDirector" placeholder="Responsable técnico"></div>
               <div class="field wide"><label for="pScope">¿Qué vas a construir? *</label><textarea id="pScope" required placeholder="Cuéntalo con tus palabras. Ejemplo: una casa de una planta con patio."></textarea></div>
             </div>
           </section>
@@ -567,6 +574,7 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
               <div class="field"><label for="pCurrency">Moneda</label><select id="pCurrency"><option value="USD">USD — Dólares</option><option value="PEN">PEN — Soles</option><option value="EUR">EUR — Euros</option></select></div>
               <div class="field"><label for="pLabor">Costo diario por persona <span>(opcional)</span></label><input id="pLabor" type="number" min="0" step="0.01" placeholder="Ej.: 35"></div>
               <div class="field"><label for="pBudget">Presupuesto objetivo <span>(opcional)</span></label><input id="pBudget" type="number" min="0" step="0.01" placeholder="0.00"></div>
+              <div class="field wide"><label>Personal por cargo <span>(opcional; aparecerá en el libro de obra)</span></label><div class="personnel-head"><span>Cantidad</span><span>Cargo / función</span><span></span></div><div id="personnelRows"></div><button type="button" class="add-row" id="addPersonnel">＋ Agregar cargo</button></div>
             </div>
           </section>
           <section class="form-section" data-wizard-step="2"><h2>¿Qué trabajos hay que hacer?</h2><p>Agrega las actividades principales y la cantidad que planeas completar.</p>
@@ -597,6 +605,7 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
         <article class="panel kpi"><div class="kpi-label">Partes registrados</div><div class="kpi-value" id="kDays">0</div><div class="kpi-foot">Jornadas guardadas en la bitácora</div></article>
       </div>
       <div id="overviewTab">
+        <section class="panel book-cta" aria-labelledby="bookCtaTitle"><div><h2 id="bookCtaTitle">Libro de obra listo para compartir</h2><p>Descarga el registro semanal o mensual con jornadas, personal, materiales y gastos.</p></div><button type="button" class="btn primary" id="openBookDialog">▤ Descargar libro de obra</button></section>
         <div class="board-grid">
           <article class="panel panel-pad"><div class="panel-title"><h2>Vista del proyecto</h2><span id="projectVisualNote">Referencia ilustrativa</span></div>
             <div class="house-scene" id="houseScene">
@@ -623,7 +632,7 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
       <div id="activitiesTab" class="hidden"><article class="panel panel-pad"><div class="panel-title"><h2>Actividades</h2><span>Plan frente a ejecución</span></div><div id="activityTable"></div></article></div>
       <div id="materialsTab" class="hidden"><div class="board-grid"><article class="panel panel-pad"><div class="panel-title"><h2>Control de materiales</h2><span>Existencia inicial − consumo registrado</span></div><div id="materialsFull"></div></article><article class="panel panel-pad"><div class="panel-title"><h2>Costos de referencia</h2><span>Datos ingresados</span></div><div id="costFacts"></div></article></div></div>
       <div id="logsTab" class="hidden"><article class="panel panel-pad"><div class="panel-title"><h2>Bitácora diaria</h2><span id="logCount">0 jornadas</span></div><div id="logs"></div></article></div>
-      <footer class="foot"><span>Assemblai · Demo local</span><button class="btn small" id="exportBtn">Exportar resumen .txt</button><span>Los cambios se guardan en este navegador. <button class="replay-intro" data-replay-intro>Ver animación</button></span></footer>
+      <footer class="foot"><span>Assemblai · Demo local</span><span>Los cambios se guardan en este navegador. <button class="replay-intro" data-replay-intro>Ver animación</button></span></footer>
     </div>
   </section>
   <section id="dayView" class="hidden">
@@ -633,17 +642,26 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
       <div class="day-layout">
         <form class="panel day-panel" id="dayForm">
           <section class="form-section"><h2>Trabajo ejecutado</h2><p>La cantidad se acumula en el avance de la actividad seleccionada.</p><div class="form-grid">
-            <div class="field"><label for="dDate">Fecha de jornada</label><input id="dDate" type="date"></div><div class="field"><label for="dTask">Actividad</label><select id="dTask"></select></div><div class="field"><label for="dQty">Cantidad ejecutada</label><input id="dQty" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="dPeople">Personas en jornada</label><input id="dPeople" type="number" min="0" step="1" placeholder="8"></div><div class="field"><label for="dHours">Horas trabajadas</label><input id="dHours" type="number" min="0" max="24" step="0.5" placeholder="8"></div><div class="field"><label for="dCost">Gasto adicional <span>(opcional)</span></label><input id="dCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="field"><label for="dDate">Fecha de jornada</label><input id="dDate" type="date"></div><div class="field"><label for="dTask">Actividad</label><select id="dTask"></select></div><div class="field"><label for="dQty">Cantidad ejecutada</label><input id="dQty" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="dPeople">Personas en jornada</label><input id="dPeople" type="number" min="0" step="1" placeholder="8"></div><div class="field"><label for="dHours">Horas trabajadas</label><input id="dHours" type="number" min="0" max="24" step="0.5" placeholder="8"></div><div class="field"><label for="dOtherCost">Otros gastos <span>(opcional)</span></label><input id="dOtherCost" type="number" min="0" step="0.01" placeholder="Transporte, alquiler…"></div>
             <div class="field wide"><label for="dNotes">Notas e incidencias</label><textarea id="dNotes" placeholder="Describe el trabajo, demoras, bloqueos o cambios relevantes."></textarea></div>
           </div></section>
           <section class="form-section"><h2>Consumo de materiales</h2><p>Ingresa la cantidad consumida hoy para reflejar el saldo disponible.</p><div id="consumptionRows"></div></section>
+          <section class="form-section"><h2>Gastos de la jornada</h2><p>El cálculo usa materiales consumidos, su precio guardado y la jornada de las personas registradas.</p><button type="button" class="btn" id="calculateDayCost">Calcular gastos según materiales y personal</button><p class="cost-calc-status" id="costCalcStatus" aria-live="polite">Aún no se ha calculado el desglose.</p></section>
           <div class="form-actions"><button type="button" class="btn" id="cancelDay">Cancelar</button><button type="submit" class="btn primary">Guardar parte y actualizar obra →</button></div>
         </form>
-        <aside class="panel preview-card"><h3>Al guardar este parte</h3><p>El resumen se actualizará con los datos ingresados.</p><div class="preview-stat"><span>Actividad</span><b id="previewTask">Sin seleccionar</b></div><div class="preview-stat"><span>Avance a sumar</span><b id="previewQty">0</b></div><div class="preview-stat"><span>Materiales a descontar</span><b id="previewMaterials">0</b></div><div class="note">La persona responsable valida cada dato antes de usarlo para decisiones de obra.</div></aside>
+        <aside class="panel preview-card"><h3>Resumen de la jornada</h3><p>Revisa el trabajo y el gasto estimado antes de guardarlo.</p><div class="preview-stat"><span>Actividad</span><b id="previewTask">Sin seleccionar</b></div><div class="preview-stat"><span>Avance a sumar</span><b id="previewQty">0</b></div><div class="preview-stat"><span>Materiales a descontar</span><b id="previewMaterials">0</b></div><div class="day-cost-summary"><div class="day-cost-row"><span>Materiales</span><b id="previewMaterialCost">—</b></div><div class="day-cost-row"><span>Mano de obra</span><b id="previewLaborCost">—</b></div><div class="day-cost-row"><span>Otros gastos</span><b id="previewOtherCost">—</b></div><div class="day-cost-row total"><span>Total estimado</span><b id="previewDayTotal">—</b></div></div><div class="note">El cálculo es referencial; la persona responsable valida y confirma cada dato.</div></aside>
       </div>
     </div>
   </section>
 </main>
+<dialog id="bookDialog" class="book-dialog" closedby="any" aria-labelledby="bookDialogTitle">
+  <form method="dialog" class="book-dialog-inner" id="bookDialogForm">
+    <div class="book-dialog-head"><div><h2 id="bookDialogTitle">Preparar libro de obra</h2><p>Elige la periodicidad. El PDF reunirá los registros comprendidos en esas fechas.</p></div><button type="button" class="book-dialog-close" id="closeBookDialog" aria-label="Cerrar diálogo">×</button></div>
+    <div class="book-dialog-fields"><label for="bookPeriod">Período del informe<select id="bookPeriod"><option value="week">Semanal · lunes a domingo</option><option value="month">Mensual · mes calendario</option></select></label><label for="bookAnchorDate">Fecha de referencia<input id="bookAnchorDate" type="date"></label></div>
+    <div class="book-dialog-preview" aria-live="polite"><strong id="bookRangeLabel">Período semanal</strong><span id="bookEntryCount">0 jornadas registradas</span></div>
+    <div class="book-dialog-actions"><button type="button" class="btn" id="cancelBookDialog">Cancelar</button><button type="button" class="btn primary" id="downloadBookPdf">Descargar PDF</button></div>
+  </form>
+</dialog>
 <dialog id="waBotDialog" closedby="any" aria-labelledby="waBotTitle">
   <div class="wa-head">
     <div class="wa-head-info">
@@ -693,11 +711,14 @@ window.HAI_CATALOG={
 };
 
 </script>
+<script src="/assets/vendor/jspdf.umd.min.js"></script>
+<script src="/assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="/assets/js/work-log-pdf.js"></script>
 <script>
 (function(){
   var KEY="obra-clara-prototipo-v1";
   var blank={project:null,tasks:[],materials:[],logs:[]};
-  var portfolio={projects:[],activeId:null},data=blank,formMode="new",authUser=null,remoteSyncTimer=0,remoteSyncPending=null,remoteSyncBusy=false;
+  var portfolio={projects:[],activeId:null},data=blank,formMode="new",authUser=null,remoteSyncTimer=0,remoteSyncPending=null,remoteSyncBusy=false,expenseCalculationConfirmed=false;
   function makeId(){return "obra-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
   function clone(value){return JSON.parse(JSON.stringify(value));}
   try{
@@ -744,6 +765,12 @@ window.HAI_CATALOG={
     $(container).appendChild(el);
   }
   function rows(id){return Array.prototype.slice.call($(id).children).map(function(r){var o={};r.querySelectorAll("[data-field]").forEach(function(i){o[i.dataset.field]=i.value.trim();});return o;}).filter(function(o){return o.name;});}
+  function addPersonnelRow(member){
+    member=member||{};var el=document.createElement("div");el.className="personnel-row";
+    el.innerHTML='<input type="number" min="0" step="1" data-personnel-quantity aria-label="Cantidad de personas" placeholder="1" value="'+esc(member.quantity||"")+'"><input type="text" data-personnel-role aria-label="Cargo o función" placeholder="Ej.: Maestro mayor" value="'+esc(member.role||"")+'"><button type="button" class="remove-row" aria-label="Eliminar cargo">×</button>';
+    el.querySelector(".remove-row").onclick=function(){el.remove();};$("personnelRows").appendChild(el);
+  }
+  function readPersonnelRows(){return Array.prototype.map.call($("personnelRows").children,function(el){return {quantity:Number(el.querySelector("[data-personnel-quantity]").value)||0,role:el.querySelector("[data-personnel-role]").value.trim()};}).filter(function(member){return member.quantity>0||member.role;});}
   function seedFormRows(){if(!$("taskRows").children.length){row("taskRows","task");row("taskRows","task");}if(!$("materialRows").children.length){row("materialRows","material");row("materialRows","material");}}
   function summaryUpdate(){
     $("sumName").textContent=$("pName").value.trim()||"Sin nombre";$("sumLoc").textContent=$("pLocation").value.trim()||"—";$("sumTasks").textContent=rows("taskRows").length;$("sumMaterials").textContent=rows("materialRows").length;$("sumCrew").textContent=$("pCrew").value?$("pCrew").value+" personas":"—";
@@ -824,7 +851,7 @@ window.HAI_CATALOG={
     persist();render();show("appView");
   }
   function newProject(){
-    persist();formMode="new";$("projectForm").reset();$("taskRows").innerHTML="";$("materialRows").innerHTML="";seedFormRows();summaryUpdate();setWizardStep(1);show("setupView");
+    persist();formMode="new";$("projectForm").reset();$("taskRows").innerHTML="";$("materialRows").innerHTML="";$("personnelRows").innerHTML="";seedFormRows();summaryUpdate();setWizardStep(1);show("setupView");
   }
   function editProject(){
     if(!data.project){newProject();return;}
@@ -833,8 +860,8 @@ window.HAI_CATALOG={
   function openSetup(useSample){if(useSample)activateSample("patio");else newProject();}
   function fillSetup(){
     if(!data.project)return;var p=data.project;
-    $("pName").value=p.name||"";$("pType").value=p.type||"Vivienda nueva";$("pLocation").value=p.location||"";$("pArea").value=p.area||"";$("pAreaUnit").value=p.areaUnit||"m²";$("pStart").value=p.start||"";$("pScope").value=p.scope||"";$("pCrew").value=p.crew||"";$("pHours").value=p.hours||"";$("pCurrency").value=p.currency||"USD";$("pLabor").value=p.laborRate||"";$("pBudget").value=p.budget||"";
-    $("taskRows").innerHTML="";data.tasks.forEach(function(t){row("taskRows","task",t);});$("materialRows").innerHTML="";data.materials.forEach(function(m){row("materialRows","material",m);});seedFormRows();summaryUpdate();
+    $("pName").value=p.name||"";$("pType").value=p.type||"Vivienda nueva";$("pLocation").value=p.location||"";$("pArea").value=p.area||"";$("pAreaUnit").value=p.areaUnit||"m²";$("pStart").value=p.start||"";$("pEnd").value=p.endDate||"";$("pOwner").value=p.clientName||"";$("pContractor").value=p.contractor||"";$("pDirector").value=p.director||"";$("pScope").value=p.scope||"";$("pCrew").value=p.crew||"";$("pHours").value=p.hours||"";$("pCurrency").value=p.currency||"USD";$("pLabor").value=p.laborRate||"";$("pBudget").value=p.budget||"";
+    $("taskRows").innerHTML="";data.tasks.forEach(function(t){row("taskRows","task",t);});$("materialRows").innerHTML="";data.materials.forEach(function(m){row("materialRows","material",m);});$("personnelRows").innerHTML="";(p.personnel&&p.personnel.length?p.personnel:(p.crew?[{quantity:p.crew,role:"Cargo no especificado"}]:[])).forEach(addPersonnelRow);seedFormRows();summaryUpdate();
   }
   function progress(t){return t.qty>0?Math.min(1,(Number(t.done)||0)/Number(t.qty)):0;}
   function totals(){
@@ -862,7 +889,7 @@ window.HAI_CATALOG={
   }
   function renderLogs(){
     var p=data.project,c=p.currency,logs=$("logs");$("logCount").textContent=data.logs.length+" jornadas";
-    logs.innerHTML=data.logs.length?data.logs.slice().reverse().map(function(l){var hasFlag=/falt|pendient|retras|bloque/i.test(l.notes||"");return '<div class="log-entry"><div class="log-date">'+new Date(l.date+"T12:00:00").toLocaleDateString("es-EC",{day:"2-digit",month:"short",year:"numeric"})+'</div><div><b>'+esc(l.task||"Jornada de obra")+' · '+money(l.cost,c)+'</b><p>'+esc(l.notes||"Sin notas")+'\nAvance: '+nfmt(l.qty||0)+' '+esc(l.unit||"")+' · '+nfmt(l.people||0)+' personas · '+nfmt(l.hours||0)+' h'+(Object.keys(l.consumed||{}).length?'\nMateriales: '+Object.keys(l.consumed).map(function(k){return esc(k)+" "+nfmt(l.consumed[k]);}).join(", "):"")+'</p></div><span class="badge '+(hasFlag?"warn":"")+'">'+(hasFlag?"Revisar":"Guardada")+'</span></div>';}).join(""):'<div class="empty">Aún no hay partes diarios. Registra una jornada para comenzar el historial.</div>';
+    logs.innerHTML=data.logs.length?data.logs.slice().reverse().map(function(l){var hasFlag=/falt|pendient|retras|bloque/i.test(l.notes||""),b=l.costBreakdown||{},detail=b.materials!=null?"Materiales "+money(b.materials,c)+" · Mano de obra "+money(b.labor,c)+" · Otros "+money(b.other,c):"Desglose no disponible para este registro";return '<div class="log-entry"><div class="log-date">'+new Date(l.date+"T12:00:00").toLocaleDateString("es-EC",{day:"2-digit",month:"short",year:"numeric"})+'</div><div><b>'+esc(l.task||"Jornada de obra")+' · '+money(l.cost,c)+'</b><p>'+esc(l.notes||"Sin notas")+'\nAvance: '+nfmt(l.qty||0)+' '+esc(l.unit||"")+' · '+nfmt(l.people||0)+' personas · '+nfmt(l.hours||0)+' h'+(Object.keys(l.consumed||{}).length?'\nMateriales: '+Object.keys(l.consumed).map(function(k){return esc(k)+" "+nfmt(l.consumed[k]);}).join(", "):"")+'\n'+detail+'</p></div><span class="badge '+(hasFlag?"warn":"")+'">'+(hasFlag?"Revisar":"Guardada")+'</span></div>';}).join(""):'<div class="empty">Aún no hay partes diarios. Registra una jornada para comenzar el historial.</div>';
   }
   function renderProjectVisual(project){
     var imageBySample={beach:"/assets/works/beach-house.jpg","two-story":"/assets/works/casa-dos-pisos.jpg?v=2",building:"/assets/works/edificio-pequeno.jpg"};
@@ -894,16 +921,36 @@ window.HAI_CATALOG={
     $("consumptionRows").innerHTML="";
     if(data.materials.length){data.materials.forEach(function(m,i){$("consumptionRows").insertAdjacentHTML("beforeend",'<div class="form-grid" style="margin:10px 0"><div class="field"><label for="cons'+i+'">'+esc(m.name)+' · disponible '+nfmt(m.stock||0)+' '+esc(m.unit||"")+'</label><input class="consume" id="cons'+i+'" data-index="'+i+'" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label>Unidad</label><input value="'+esc(m.unit||"")+'" disabled></div></div>');});}
     else $("consumptionRows").innerHTML='<div class="empty">No hay materiales planificados.</div>';
-    $("previewTask").textContent=data.tasks[0]?data.tasks[0].name:"Sin seleccionar";$("previewQty").textContent="0";$("previewMaterials").textContent="0";
-    show("dayView");
+    expenseCalculationConfirmed=false;show("dayView");updatePreview();
   }
-  function updatePreview(){
+  function calculateDayExpenses(){
+    var people=Math.max(0,Number($("dPeople").value)||0),hours=Math.max(0,Number($("dHours").value)||0),plannedHours=Math.max(0,Number(data.project.hours)||0),dailyRate=Math.max(0,Number(data.project.laborRate)||0),other=Math.max(0,Number($("dOtherCost").value)||0),items=[],missingPrices=[],overStock=[],materialTotal=0,consumedCount=0;
+    document.querySelectorAll(".consume").forEach(function(input){var amount=Math.max(0,Number(input.value)||0),material=data.materials[Number(input.dataset.index)];if(!material||amount<=0)return;var available=Math.max(0,Number(material.stock)||0),quantity=Math.min(amount,available),unitPrice=Math.max(0,Number(material.price)||0),lineTotal=quantity*unitPrice;consumedCount+=quantity;materialTotal+=lineTotal;items.push({name:material.name,quantity:quantity,unit:material.unit||"unid.",unitPrice:unitPrice||null,total:lineTotal});if(!unitPrice)missingPrices.push(material.name);if(amount>available)overStock.push(material.name);});
+    var laborTotal=plannedHours>0?dailyRate*people*(hours/plannedHours):0;
+    return {materials:materialTotal,labor:laborTotal,other:other,total:materialTotal+laborTotal+other,items:items,missingPrices:missingPrices,overStock:overStock,consumedCount:consumedCount,people:people,hours:hours,plannedHours:plannedHours,ratePerPersonDay:dailyRate,laborRateMissing:people>0&&hours>0&&dailyRate<=0,laborHoursMissing:people>0&&hours>0&&plannedHours<=0};
+  }
+  function updatePreview(calculatedByUser){
+    if(calculatedByUser)expenseCalculationConfirmed=true;else if(expenseCalculationConfirmed)expenseCalculationConfirmed=false;
     var task=data.tasks[Number($("dTask").value)];$("previewTask").textContent=task?task.name:"Sin seleccionar";$("previewQty").textContent=nfmt($("dQty").value||0)+(task?" "+(task.unit||""):"");
-    var count=0;document.querySelectorAll(".consume").forEach(function(i){count+=Number(i.value)||0;});$("previewMaterials").textContent=nfmt(count);
+    var costs=calculateDayExpenses();$("previewMaterials").textContent=nfmt(costs.consumedCount);$("previewMaterialCost").textContent=money(costs.materials,data.project.currency);$("previewLaborCost").textContent=money(costs.labor,data.project.currency);$("previewOtherCost").textContent=money(costs.other,data.project.currency);$("previewDayTotal").textContent=money(costs.total,data.project.currency);
+    var warnings=[];if(costs.missingPrices.length)warnings.push("Falta precio de "+costs.missingPrices.join(", "));if(costs.overStock.length)warnings.push("Se limitarán cantidades al stock disponible");if(costs.laborRateMissing)warnings.push("Configura la tarifa diaria para estimar mano de obra");if(costs.laborHoursMissing)warnings.push("Configura las horas previstas por jornada para calcular la mano de obra");
+    var status=$("costCalcStatus");status.classList.toggle("warn",warnings.length>0);status.textContent=warnings.length?warnings.join(". ")+(expenseCalculationConfirmed?".":". Revisa el cálculo antes de guardar."):expenseCalculationConfirmed?"Cálculo listo; el total incluye materiales, mano de obra y otros gastos.":"Vista previa estimada. Pulsa Calcular para confirmar el desglose.";
   }
-  function exportData(){
-    if(!data.project)return;var p=data.project,t=totals(),lines=["BITÁCORA DE OBRA — "+p.name,"Tipo: "+p.type+" | Ubicación: "+(p.location||"Sin dato"),"Alcance: "+p.scope,"Avance: "+t.progress+"%","Duración estimada secuencial: "+(t.days||"por definir")+" días","Costo estimado: "+money(t.estimate,p.currency),"Gasto registrado: "+money(t.spent,p.currency),"","ACTIVIDADES"].concat(data.tasks.map(function(a){return "- "+a.name+": "+nfmt(a.done||0)+"/"+nfmt(a.qty)+" "+a.unit+"; rendimiento "+(a.rate||"s/d")+" por día";}),["","MATERIALES"],data.materials.map(function(m){return "- "+m.name+": "+nfmt(m.stock||0)+" disponibles de "+nfmt(m.qty)+" "+m.unit+"; precio unitario "+money(m.price,p.currency);}),["","JORNADAS"],data.logs.map(function(l){return "- "+l.date+" — "+l.task+" — "+money(l.cost,p.currency)+"\n  "+l.notes;}),["","Datos de demostración. Las estimaciones requieren validación."]);
-    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));a.download="bitacora-obra.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  function reportRange(period,anchorValue){
+    var parts=(anchorValue||todayISO()).split("-").map(Number),anchor=new Date(parts[0],parts[1]-1,parts[2]);
+    if(period==="month")return {start:new Date(anchor.getFullYear(),anchor.getMonth(),1),end:new Date(anchor.getFullYear(),anchor.getMonth()+1,0)};
+    var start=new Date(anchor);start.setDate(start.getDate()-(start.getDay()+6)%7);var end=new Date(start);end.setDate(start.getDate()+6);return {start:start,end:end};
+  }
+  function isoLocal(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+  function refreshBookPreview(){
+    var period=$("bookPeriod").value,range=reportRange(period,$("bookAnchorDate").value),start=isoLocal(range.start),end=isoLocal(range.end),count=data.logs.filter(function(log){return log.date>=start&&log.date<=end;}).length;
+    $("bookRangeLabel").textContent=(period==="week"?"Semana":"Mes")+" · "+range.start.toLocaleDateString("es-EC",{day:"2-digit",month:"short",year:"numeric"})+" — "+range.end.toLocaleDateString("es-EC",{day:"2-digit",month:"short",year:"numeric"});
+    $("bookEntryCount").textContent=count+" "+(count===1?"jornada registrada":"jornadas registradas");
+    $("downloadBookPdf").disabled=!window.generateWorkBookPdf;
+  }
+  function openBook(){
+    if(!data.project){toast("Selecciona una obra para preparar su libro.");return;}
+    var latest=data.logs.map(function(log){return log.date;}).filter(Boolean).sort().pop();$("bookAnchorDate").value=latest||todayISO();$("bookPeriod").value="week";refreshBookPreview();$("bookDialog").showModal();
   }
   document.querySelectorAll("[data-example]").forEach(function(b){b.addEventListener("click",function(){activateSample(b.dataset.example);});});
   $("exploreDemo").onclick=function(){activateSample("patio");};$("navStart").onclick=newProject;$("createNew").onclick=newProject;$("startRegister").onclick=newProject;$("newFromBoard").onclick=newProject;$("goHome").onclick=function(){renderPortfolio();show("homeView");};
@@ -918,7 +965,7 @@ window.HAI_CATALOG={
     if(setupStep===2&&!rows("taskRows").length){toast("Agrega por lo menos una actividad para continuar.");return;}
     setWizardStep(setupStep+1);
   };
-  $("addTask").onclick=function(){row("taskRows","task");summaryUpdate();};$("addMaterial").onclick=function(){row("materialRows","material");summaryUpdate();};
+  $("addTask").onclick=function(){row("taskRows","task");summaryUpdate();};$("addMaterial").onclick=function(){row("materialRows","material");summaryUpdate();};$("addPersonnel").onclick=function(){addPersonnelRow();};
   ["pName","pLocation","pCrew"].forEach(function(id){$(id).addEventListener("input",summaryUpdate);});
   $("projectForm").addEventListener("submit",function(e){
     e.preventDefault();var previousData=formMode==="edit"?data:{id:makeId(),project:null,tasks:[],materials:[],logs:[]};
@@ -929,27 +976,36 @@ window.HAI_CATALOG={
     tasks.forEach(function(t){if(prior[t.name.toLowerCase()])t.done=Math.min(t.qty,prior[t.name.toLowerCase()]);});
     var materialPrior={};previousData.materials.forEach(function(m){materialPrior[m.name.toLowerCase()]=m.stock;});
     materials.forEach(function(m){if(materialPrior[m.name.toLowerCase()]!=null)m.stock=Math.min(m.qty,materialPrior[m.name.toLowerCase()]);});
-    data=previousData;data.project={name:$("pName").value.trim(),type:$("pType").value,location:$("pLocation").value.trim(),area:Number($("pArea").value)||0,areaUnit:$("pAreaUnit").value,start:$("pStart").value,scope:$("pScope").value.trim(),crew:Number($("pCrew").value)||0,hours:Number($("pHours").value)||0,currency:$("pCurrency").value,laborRate:Number($("pLabor").value)||0,budget:Number($("pBudget").value)||0,visualReference:previousData.project&&(previousData.project.visualReference||previousData.project.sampleKey)};
+    data=previousData;data.project={name:$("pName").value.trim(),type:$("pType").value,location:$("pLocation").value.trim(),area:Number($("pArea").value)||0,areaUnit:$("pAreaUnit").value,start:$("pStart").value,endDate:$("pEnd").value,clientName:$("pOwner").value.trim(),contractor:$("pContractor").value.trim(),director:$("pDirector").value.trim(),personnel:readPersonnelRows(),scope:$("pScope").value.trim(),crew:Number($("pCrew").value)||0,hours:Number($("pHours").value)||0,currency:$("pCurrency").value,laborRate:Number($("pLabor").value)||0,budget:Number($("pBudget").value)||0,visualReference:previousData.project&&(previousData.project.visualReference||previousData.project.sampleKey)};
     data.tasks=tasks;data.materials=materials;formMode="edit";persist();render();show("appView");toast("Obra guardada. El avance y la bitácora se conservaron.");
   });
   document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){showTab(b.dataset.tab);};});
   document.querySelectorAll("[data-switch-tab]").forEach(function(b){b.onclick=function(){showTab(b.dataset.switchTab);};});
   $("recordDay").onclick=startDay;$("backToBoard").onclick=function(){render();show("appView");};$("cancelDay").onclick=function(){render();show("appView");};
+  $("openBookDialog").onclick=openBook;$("closeBookDialog").onclick=function(){$("bookDialog").close();};$("cancelBookDialog").onclick=function(){$("bookDialog").close();};$("bookPeriod").addEventListener("change",refreshBookPreview);$("bookAnchorDate").addEventListener("input",refreshBookPreview);
+  $("downloadBookPdf").onclick=function(){
+    if(!data.project||!window.generateWorkBookPdf){toast("No se pudo preparar el generador del PDF.");return;}
+    var button=this,period=$("bookPeriod").value,range=reportRange(period,$("bookAnchorDate").value),start=isoLocal(range.start),end=isoLocal(range.end),logs=data.logs.filter(function(log){return log.date>=start&&log.date<=end;});
+    button.disabled=true;button.textContent="Preparando PDF…";
+    try{window.generateWorkBookPdf({project:data.project,tasks:data.tasks,materials:data.materials,logs:logs,period:period,range:{start:start,end:end}});$("bookDialog").close();toast("Libro de obra descargado.");}
+    catch(error){console.error("Work book PDF failed:",error);toast("No se pudo generar el PDF. Recarga la página e inténtalo otra vez.");}
+    finally{button.textContent="Descargar PDF";refreshBookPreview();}
+  };
   $("projectSelect").addEventListener("change",function(){activateProject(this.value);});
   $("savedProjects").addEventListener("click",function(e){var button=e.target.closest("[data-project-id]");if(button)activateProject(button.dataset.projectId);});
-  $("dTask").addEventListener("change",updatePreview);$("dQty").addEventListener("input",updatePreview);
+  $("dTask").addEventListener("change",function(){updatePreview();});$("dQty").addEventListener("input",function(){updatePreview();});["dPeople","dHours","dOtherCost"].forEach(function(id){$(id).addEventListener("input",function(){updatePreview();});});$("calculateDayCost").onclick=function(){updatePreview(true);};
   $("consumptionRows").addEventListener("input",function(e){if(e.target.classList.contains("consume"))updatePreview();});
   $("dayForm").addEventListener("submit",function(e){
-    e.preventDefault();var idx=Number($("dTask").value),task=data.tasks[idx],qty=Number($("dQty").value)||0,consumed={},notes=$("dNotes").value.trim(),cost=Number($("dCost").value)||0;
+    e.preventDefault();var idx=Number($("dTask").value),task=data.tasks[idx],qty=Number($("dQty").value)||0,consumed={},notes=$("dNotes").value.trim(),costBreakdown=calculateDayExpenses(),cost=costBreakdown.total;
+    if(!expenseCalculationConfirmed){toast("Pulsa Calcular gastos y revisa el desglose antes de guardar.");$("calculateDayCost").focus();return;}
     if(!notes&&!qty&&!cost){var hasUse=Array.prototype.some.call(document.querySelectorAll(".consume"),function(i){return Number(i.value)>0;});if(!hasUse){toast("Registra una cantidad, un gasto, un consumo o una nota antes de guardar.");return;}}
-    document.querySelectorAll(".consume").forEach(function(i){var amount=Number(i.value)||0,m=data.materials[Number(i.dataset.index)];if(amount>0&&m){var bounded=Math.min(amount,Number(m.stock)||0);m.stock=Math.max(0,(Number(m.stock)||0)-bounded);consumed[m.name]=bounded;}});
+    costBreakdown.items.forEach(function(item){var m=data.materials.find(function(material){return material.name===item.name;});if(m){m.stock=Math.max(0,(Number(m.stock)||0)-item.quantity);consumed[m.name]=(consumed[m.name]||0)+item.quantity;}});
     if(task&&qty>0)task.done=Math.min(Number(task.qty)||Infinity,(Number(task.done)||0)+qty);
-    data.logs.push({date:$("dDate").value||todayISO(),task:task?task.name:"Jornada de obra",qty:qty,unit:task?task.unit:"",people:Number($("dPeople").value)||0,hours:Number($("dHours").value)||0,cost:cost,notes:notes,consumed:consumed});
+    data.logs.push({date:$("dDate").value||todayISO(),task:task?task.name:"Jornada de obra",qty:qty,unit:task?task.unit:"",people:Number($("dPeople").value)||0,hours:Number($("dHours").value)||0,cost:cost,costBreakdown:costBreakdown,notes:notes,consumed:consumed});
     var saved=persist();render();show("appView");showTab("logs");
     if(saved)toast("Parte "+data.logs.length+" guardado. El avance, el gasto y el inventario ya se actualizaron.");
     else toast("El parte se actualizó en pantalla, pero el navegador no permitió guardarlo.");
   });
-  $("exportBtn").onclick=exportData;
   $("pName").addEventListener("input",summaryUpdate);$("pLocation").addEventListener("input",summaryUpdate);$("pCrew").addEventListener("input",summaryUpdate);
   document.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab);});});
   (function initWaBot(){
@@ -1149,7 +1205,7 @@ window.HAI_CATALOG={
       result.projects.forEach(function(remote){
         if(remote.is_sample)return;
         var id=String(remote.client_id||remote.id||"");if(!id)return;
-        var local={id:id,ownerUsername:authUser.username,updatedAt:remote.updated_at||"",syncState:"synced",project:{name:remote.name||"Obra",type:remote.type||"Vivienda nueva",location:remote.location||"",area:Number(remote.area)||0,areaUnit:remote.area_unit||"m²",scope:remote.scope||"",start:remote.start_date||"",crew:Number(remote.crew)||0,hours:Number(remote.hours)||0,currency:remote.currency||"USD",laborRate:Number(remote.labor_rate)||0,budget:Number(remote.budget)||0},tasks:(remote.project_activities||[]).map(function(item){return {name:item.name,qty:Number(item.qty)||0,unit:item.unit||"unid.",rate:Number(item.rate)||0,done:Number(item.done)||0};}),materials:(remote.project_materials||[]).map(function(item){return {name:item.name,qty:Number(item.qty)||0,unit:item.unit||"unid.",price:Number(item.price)||0,stock:Number(item.stock)||0};}),logs:(remote.daily_reports||[]).map(function(item){return {date:item.report_date,task:item.task_name,qty:Number(item.qty)||0,unit:item.unit||"",people:Number(item.people)||0,hours:Number(item.hours)||0,cost:Number(item.cost)||0,notes:item.notes||"",consumed:item.consumed||{}};})};
+        var local={id:id,ownerUsername:authUser.username,updatedAt:remote.updated_at||"",syncState:"synced",project:{name:remote.name||"Obra",type:remote.type||"Vivienda nueva",location:remote.location||"",area:Number(remote.area)||0,areaUnit:remote.area_unit||"m²",scope:remote.scope||"",start:remote.start_date||"",endDate:remote.estimated_end_date||"",clientName:remote.client_name||"",contractor:remote.contractor_name||"",director:remote.director_name||"",personnel:Array.isArray(remote.personnel)?remote.personnel:[],crew:Number(remote.crew)||0,hours:Number(remote.hours)||0,currency:remote.currency||"USD",laborRate:Number(remote.labor_rate)||0,budget:Number(remote.budget)||0},tasks:(remote.project_activities||[]).map(function(item){return {name:item.name,qty:Number(item.qty)||0,unit:item.unit||"unid.",rate:Number(item.rate)||0,done:Number(item.done)||0};}),materials:(remote.project_materials||[]).map(function(item){return {name:item.name,qty:Number(item.qty)||0,unit:item.unit||"unid.",price:Number(item.price)||0,stock:Number(item.stock)||0};}),logs:(remote.daily_reports||[]).map(function(item){return {date:item.report_date,task:item.task_name,qty:Number(item.qty)||0,unit:item.unit||"",people:Number(item.people)||0,hours:Number(item.hours)||0,cost:Number(item.cost)||0,costBreakdown:item.cost_breakdown&&Object.keys(item.cost_breakdown).length?item.cost_breakdown:null,notes:item.notes||"",consumed:item.consumed||{}};})};
         var existingIndex=portfolio.projects.findIndex(function(item){return item.id===id;});
         if(existingIndex<0)portfolio.projects.push(local);else if(portfolio.projects[existingIndex].syncState==="pending")queueProjectSync(portfolio.projects[existingIndex]);else portfolio.projects[existingIndex]=local;
       });

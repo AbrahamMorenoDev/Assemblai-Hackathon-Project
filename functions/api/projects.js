@@ -82,11 +82,19 @@ async function onRequestPost({ request, env }) {
       area_unit: String(project.areaUnit || "m²").slice(0, 24),
       scope: String(project.scope || "").slice(0, 5000),
       start_date: project.start || null,
+      estimated_end_date: project.endDate || null,
+      client_name: String(project.clientName || "").slice(0, 200),
+      contractor_name: String(project.contractor || "").slice(0, 200),
+      director_name: String(project.director || "").slice(0, 200),
       crew: Math.max(0, Math.round(asNumber(project.crew))),
       hours: asNumber(project.hours),
       currency: String(project.currency || "USD").slice(0, 8),
       labor_rate: asNumber(project.laborRate),
       budget: asNumber(project.budget),
+      personnel: Array.isArray(project.personnel) ? project.personnel.slice(0, 100).map((member) => ({
+        role: String(member?.role || "").slice(0, 120),
+        quantity: Math.max(0, Math.round(asNumber(member?.quantity))),
+      })).filter((member) => member.role || member.quantity > 0) : [],
       is_sample: false,
       updated_at: new Date().toISOString(),
     };
@@ -130,6 +138,7 @@ async function onRequestPost({ request, env }) {
       people: Math.max(0, Math.round(asNumber(log.people))),
       hours: asNumber(log.hours),
       cost: asNumber(log.cost),
+      cost_breakdown: log.costBreakdown && typeof log.costBreakdown === "object" ? log.costBreakdown : {},
       notes: String(log.notes || "").slice(0, 5000),
       consumed: log.consumed && typeof log.consumed === "object" ? log.consumed : {},
     })));

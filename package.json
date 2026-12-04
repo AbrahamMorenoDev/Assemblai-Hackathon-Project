@@ -8,5 +8,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node server.mjs"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9"
   }
 }

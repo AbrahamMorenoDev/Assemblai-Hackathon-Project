@@ -11,7 +11,7 @@ Este proyecto es un sitio estático sin paso de compilación y usa Cloudflare Pa
 
 1. En Cloudflare, crea un proyecto de **Workers & Pages → Create application → Pages → Connect to Git**.
 2. Conecta `AbrahamMorenoDev/Assemblai-Hackathon-Project` y selecciona la rama que vayas a publicar.
-3. Mantén la raíz del proyecto en `/`, usa `npm run build` como comando de build y `dist` como carpeta de salida. `wrangler.toml` también declara `dist`; Pages Functions se mantienen en `functions/` en la raíz.
+3. Mantén la raíz del proyecto en `/`, usa `npm run build` como comando de build y `dist` como carpeta de salida. `wrangler.toml` también declara `dist`; Pages Functions se mantienen en `functions/` en la raíz. El build incluye jsPDF y AutoTable localmente para producir los libros de obra sin depender de CDN.
 4. Guarda la configuración y ejecuta el primer despliegue. Los cambios nuevos en esa rama se publicarán automáticamente.
 
 Para trabajar directamente con archivos de Functions, usa la integración con Git o Wrangler. La carga directa de una carpeta de archivos estáticos no publica el directorio `functions/`.
@@ -28,6 +28,10 @@ En **Settings → Variables and Secrets**, agrega las variables para producción
 - `SESSION_SECRET`: secreto aleatorio estable de al menos 32 caracteres para firmar sesiones.
 
 Configura secretos solo en el servidor. Después de modificar variables, vuelve a desplegar para que la versión publicada las use. El esquema de Supabase está documentado en `supabase/schema.sql`.
+
+## Libro de obra y gastos diarios
+
+Antes de sincronizar los nuevos campos del libro de obra, aplica/revisa `supabase/schema.sql` en Supabase. Añade fecha estimada de fin, cliente, contratista, director, personal y `daily_reports.cost_breakdown`. Los proyectos existentes conservan valores vacíos por defecto; los partes antiguos se muestran en el PDF como gasto registrado sin desglose. El PDF se genera en el navegador con los datos guardados de la obra y no se sube a un servicio externo.
 
 ## Rama de trabajo
 
