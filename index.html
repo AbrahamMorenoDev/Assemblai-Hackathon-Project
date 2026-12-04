@@ -142,7 +142,7 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 .wa-form button:disabled{opacity:.55;cursor:not-allowed}
 .brand-logo{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
 /* Assemblai cover: scroll up to reveal the page from its beginning */
-.cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:hidden;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform}
+.cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:hidden;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform;box-shadow:0 24px 38px -18px #07100bbd;border-bottom:1px solid #d8d1b344}
 .cinematic-intro.dismissed{pointer-events:none}.cinematic-intro.dismissed .intro-building-image{animation-play-state:paused}.cinematic-intro.touch-swipe-transition{transition:transform .72s cubic-bezier(.2,.72,.22,1),opacity .72s ease-out}
 .intro-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#c5b58a24 1px,transparent 1px),linear-gradient(90deg,#c5b58a24 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,#000 20%,transparent 78%)}
 .intro-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1200px;background:radial-gradient(ellipse at 50% 42%,#25453c 0%,#172b29 59%,#101b19 100%);isolation:isolate}
@@ -732,7 +732,7 @@ window.HAI_CATALOG={
   var intro=$("cinematicIntro"),introTouchY=0,introProgress=0,introDismissed=false;
   var page=document.querySelector("main"),building=intro.querySelector(".intro-building-motion"),scene=intro.querySelector(".intro-scene"),buildingShadow=intro.querySelector(".intro-building-shadow");
   function revealIntroCopy(){intro.classList.add("interaction-started");}
-  function setIntroProgress(next){
+  function setIntroProgress(next,holdScroll){
     introProgress=Math.max(0,Math.min(1,next));
     intro.style.setProperty("--reveal-y",(-window.innerHeight*introProgress).toFixed(1)+"px");
     intro.style.opacity=(1-Math.min(1,Math.max(0,(introProgress-.72)/.28))).toFixed(3);
@@ -740,8 +740,8 @@ window.HAI_CATALOG={
     introDismissed=complete;
     intro.classList.toggle("dismissed",complete);
     intro.setAttribute("aria-hidden",complete?"true":"false");
-    document.body.classList.toggle("intro-locked",!complete);
-    if(page)page.inert=!complete;
+    document.body.classList.toggle("intro-locked",!complete||!!holdScroll);
+    if(page)page.inert=!complete||!!holdScroll;
   }
   function replayIntro(){window.scrollTo(0,0);setIntroProgress(0);intro.focus();}
   function onIntroWheel(e){if(introProgress<1){e.preventDefault();var unit=e.deltaMode===1?16:e.deltaMode===2?window.innerHeight:1;setIntroProgress(introProgress+e.deltaY*unit/Math.max(480,window.innerHeight*.82));}}
@@ -752,7 +752,7 @@ window.HAI_CATALOG={
   });
   intro.addEventListener("touchstart",function(e){introTouchY=e.touches[0].clientY;revealIntroCopy();},{passive:true});
   intro.addEventListener("touchmove",function(e){if(introProgress<1)e.preventDefault();},{passive:false});
-  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){intro.classList.add("touch-swipe-transition");setIntroProgress(1);window.setTimeout(function(){intro.classList.remove("touch-swipe-transition");},800);}},{passive:true});
+  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){intro.classList.add("touch-swipe-transition");setIntroProgress(1,true);window.setTimeout(function(){setIntroProgress(1,false);},500);window.setTimeout(function(){intro.classList.remove("touch-swipe-transition");},800);}},{passive:true});
   intro.addEventListener("pointermove",function(e){
     revealIntroCopy();
     if(!building||e.pointerType==="touch"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
