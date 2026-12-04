@@ -143,7 +143,7 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 .brand-logo{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
 /* Assemblai cover: scroll up to reveal the page from its beginning */
 .cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:hidden;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform}
-.cinematic-intro.dismissed{pointer-events:none}.cinematic-intro.dismissed .intro-building-image{animation-play-state:paused}
+.cinematic-intro.dismissed{pointer-events:none}.cinematic-intro.dismissed .intro-building-image{animation-play-state:paused}.cinematic-intro.touch-swipe-transition{transition:transform .72s cubic-bezier(.2,.72,.22,1),opacity .72s ease-out}
 .intro-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#c5b58a24 1px,transparent 1px),linear-gradient(90deg,#c5b58a24 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,#000 20%,transparent 78%)}
 .intro-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1200px;background:radial-gradient(ellipse at 50% 42%,#25453c 0%,#172b29 59%,#101b19 100%);isolation:isolate}
 .intro-scene:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at var(--glow-x,50%) var(--glow-y,42%),#e9c98a35 0%,#9eb6a414 24%,transparent 52%);transition:background .35s ease}
@@ -158,6 +158,7 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 @media(prefers-reduced-motion:reduce){.intro-building-motion,.intro-building-image,.intro-hint span,.intro-copy h1 .name-letter,.intro-hint{animation:none!important;transition:none!important}.cinematic-intro{transition:none!important}.intro-building-motion{opacity:1}.intro-copy h1 .name-letter{opacity:1;transform:none}.intro-hint{opacity:.92;transform:translateX(-50%)}}
 
 body.intro-locked{overflow:hidden}
+@media(max-width:420px){.topbar{padding-inline:10px;gap:6px}.brand{gap:6px}.brand-logo{width:34px;height:34px}.brand strong{font-size:13px}.brand small{display:none}.toplinks{gap:5px}.wa-bot-btn{padding:6px 8px}.wa-bot-btn span{display:none}.top-action{padding:7px 8px;font-size:10px;white-space:nowrap}.intro-copy h1{font-size:clamp(34px,11vw,48px)}.intro-hint{width:calc(100% - 32px);font-size:12px}}
 </style>
 </head>
 <body>
@@ -750,7 +751,8 @@ window.HAI_CATALOG={
     if((down&&introProgress<1)||(up&&introProgress>0)){revealIntroCopy();e.preventDefault();setIntroProgress(introProgress+(down?.12:-.12));}
   });
   intro.addEventListener("touchstart",function(e){introTouchY=e.touches[0].clientY;revealIntroCopy();},{passive:true});
-  intro.addEventListener("touchmove",function(e){var y=e.touches[0].clientY,delta=introTouchY-y;introTouchY=y;if(introProgress<1||delta<0){e.preventDefault();setIntroProgress(introProgress+delta/Math.max(480,window.innerHeight*.82));}},{passive:false});
+  intro.addEventListener("touchmove",function(e){if(introProgress<1)e.preventDefault();},{passive:false});
+  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){intro.classList.add("touch-swipe-transition");setIntroProgress(1);window.setTimeout(function(){intro.classList.remove("touch-swipe-transition");},800);}},{passive:true});
   intro.addEventListener("pointermove",function(e){
     revealIntroCopy();
     if(!building||e.pointerType==="touch"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
