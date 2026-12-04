@@ -545,7 +545,7 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
   <section id="setupView" class="hidden">
     <div class="app-wrap">
       <div class="flowbar" aria-label="Etapas del prototipo"><span class="flow-step active"><i>1</i> Proyecto</span><span class="flow-line"></span><span class="flow-step"><i>2</i> Plan base</span><span class="flow-line"></span><span class="flow-step"><i>3</i> Seguimiento</span></div>
-      <header class="app-head"><div><h1>Vamos a preparar tu obra.</h1><p>Sigue estos pasos sencillos. Siempre podrás volver y cambiar los datos.</p></div><div class="head-actions"><button class="btn small" id="setupBack">← Volver</button><button class="btn small" id="loadSample">Usar ejemplo Casa Patio</button></div></header>
+      <header class="app-head"><div><h1>Vamos a preparar tu obra.</h1><p>Sigue estos pasos sencillos. Siempre podrás volver y cambiar los datos.</p></div><div class="head-actions"><button class="btn small" id="setupBack">← Volver</button><button class="btn small" id="loadSample" aria-label="Rellenar registro con los datos del ejemplo Edificio pequeño" title="Carga datos, actividades y materiales del ejemplo">Usar ejemplo Edificio pequeño</button></div></header>
       <div class="wizard-guide" aria-live="polite"><div class="wizard-track"><span class="wizard-number" id="wizardNumber">PASO 1 DE 3</span><div class="wizard-steps"><span data-wizard-dot="1" class="current"><i>1</i> Mi obra</span><span data-wizard-dot="2"><i>2</i> Actividades</span><span data-wizard-dot="3"><i>3</i> Materiales</span></div></div><p id="wizardHelp">Primero, dinos cómo se llama la obra y dónde se hará.</p></div>
       <div class="form-layout">
         <form class="panel form-panel" id="projectForm">
@@ -866,7 +866,7 @@ window.HAI_CATALOG={
   }
   function renderProjectVisual(project){
     var imageBySample={beach:"/assets/works/beach-house.jpg","two-story":"/assets/works/casa-dos-pisos.jpg?v=2",building:"/assets/works/edificio-pequeno.jpg"};
-    var photo=$("projectPhoto"),illustration=$("projectIllustration"),label=$("sceneLabel"),scene=$("houseScene"),note=$("projectVisualNote"),src=Object.prototype.hasOwnProperty.call(imageBySample,project.sampleKey)?imageBySample[project.sampleKey]:null;
+    var photo=$("projectPhoto"),illustration=$("projectIllustration"),label=$("sceneLabel"),scene=$("houseScene"),note=$("projectVisualNote"),visualKey=project.visualReference||project.sampleKey,src=Object.prototype.hasOwnProperty.call(imageBySample,visualKey)?imageBySample[visualKey]:null;
     if(!src){
       photo.dataset.requestedSrc="";photo.removeAttribute("src");photo.alt="";photo.classList.add("hidden");illustration.classList.remove("hidden");scene.classList.remove("has-reference");label.textContent="VISTA CONCEPTUAL · NO GENERADA DESDE PLANO";note.textContent="Referencia ilustrativa";return;
     }
@@ -908,7 +908,7 @@ window.HAI_CATALOG={
   document.querySelectorAll("[data-example]").forEach(function(b){b.addEventListener("click",function(){activateSample(b.dataset.example);});});
   $("exploreDemo").onclick=function(){activateSample("patio");};$("navStart").onclick=newProject;$("createNew").onclick=newProject;$("startRegister").onclick=newProject;$("newFromBoard").onclick=newProject;$("goHome").onclick=function(){renderPortfolio();show("homeView");};
   $("setupBack").onclick=function(){renderPortfolio();show(data.project?"appView":"homeView");};$("cancelForm").onclick=function(){if(formMode==="edit"&&data.project){render();show("appView");}else show("homeView");};$("editProject").onclick=editProject;
-  $("loadSample").onclick=function(){var s=sampleData("patio");data=s;data.id=makeId();formMode="edit";fillSetup();setWizardStep(1);toast("Casa Patio lista. Revisa los datos y avanza paso a paso.");};
+  $("loadSample").onclick=function(){var s=sampleData("building");data=s;data.id=makeId();formMode="edit";fillSetup();setWizardStep(1);toast("Edificio pequeño cargado con sus datos de muestra. Revísalos y edítalos antes de crear tu obra.");};
   $("wizardBack").onclick=function(){setWizardStep(setupStep-1);};
   $("wizardNext").onclick=function(){
     if(setupStep===1){
@@ -929,7 +929,7 @@ window.HAI_CATALOG={
     tasks.forEach(function(t){if(prior[t.name.toLowerCase()])t.done=Math.min(t.qty,prior[t.name.toLowerCase()]);});
     var materialPrior={};previousData.materials.forEach(function(m){materialPrior[m.name.toLowerCase()]=m.stock;});
     materials.forEach(function(m){if(materialPrior[m.name.toLowerCase()]!=null)m.stock=Math.min(m.qty,materialPrior[m.name.toLowerCase()]);});
-    data=previousData;data.project={name:$("pName").value.trim(),type:$("pType").value,location:$("pLocation").value.trim(),area:Number($("pArea").value)||0,areaUnit:$("pAreaUnit").value,start:$("pStart").value,scope:$("pScope").value.trim(),crew:Number($("pCrew").value)||0,hours:Number($("pHours").value)||0,currency:$("pCurrency").value,laborRate:Number($("pLabor").value)||0,budget:Number($("pBudget").value)||0};
+    data=previousData;data.project={name:$("pName").value.trim(),type:$("pType").value,location:$("pLocation").value.trim(),area:Number($("pArea").value)||0,areaUnit:$("pAreaUnit").value,start:$("pStart").value,scope:$("pScope").value.trim(),crew:Number($("pCrew").value)||0,hours:Number($("pHours").value)||0,currency:$("pCurrency").value,laborRate:Number($("pLabor").value)||0,budget:Number($("pBudget").value)||0,visualReference:previousData.project&&(previousData.project.visualReference||previousData.project.sampleKey)};
     data.tasks=tasks;data.materials=materials;formMode="edit";persist();render();show("appView");toast("Obra guardada. El avance y la bitácora se conservaron.");
   });
   document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){showTab(b.dataset.tab);};});
