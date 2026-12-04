@@ -177,8 +177,56 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
   .auth-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #d8ddd7;border-radius:999px;background:#fff;color:#263a32;padding:9px 13px;font:inherit;font-size:13px;line-height:1;font-weight:600;cursor:pointer;white-space:nowrap}
   .auth-btn:hover{border-color:#39745a;background:#f7f8f4}
   .auth-btn.logged{background:#e9f1ec;border-color:#c8dacf}
-  .auth-dialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:0;border:1px solid #dfe4dd;border-radius:22px;background:#fff;color:#202522;box-shadow:0 28px 90px #10241e40}
+  .auth-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:0;border:1px solid #dfe4dd;border-radius:22px;background:#fff;color:#202522;box-shadow:0 28px 90px #10241e40}
   .auth-dialog::backdrop{background:#0d2019a6;backdrop-filter:blur(5px)}
+  .auth-shell{display:grid;grid-template-columns:1.05fr 1fr;min-height:430px}
+  @media (max-width:700px){.auth-shell{grid-template-columns:1fr}.auth-stage{min-height:210px}}
+  .wa-bot-btn{text-decoration:none}
+  .auth-stage{position:relative;background:#f3f2ee;display:flex;align-items:flex-end;justify-content:center;padding:24px 12px 0;overflow:hidden}
+  .auth-chars{width:100%;max-width:340px;height:auto;display:block;overflow:visible}
+  .auth-chars .char{transform-box:fill-box;transform-origin:center bottom}
+  .auth-chars .char-breath{transform-box:fill-box;transform-origin:center bottom}
+  .auth-chars .char-lean{transform-box:fill-box;transform-origin:center bottom;transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+  .auth-chars .char[data-char="black"] .char-lean{transition-delay:.03s}
+  .auth-chars .char[data-char="orange"] .char-lean{transition-delay:.05s}
+  .auth-chars .char[data-char="yellow"] .char-lean{transition-delay:.07s}
+  .auth-chars .face{transform-box:fill-box;transform-origin:center;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}
+  .auth-chars .pupil{transition:transform .14s ease-out}
+  .auth-chars .eyes-open{opacity:1;transition:opacity .12s ease}
+  .auth-chars .eyes-closed,.auth-chars .eyes-happy,.auth-chars .peek-lid,.auth-chars .brows-error,.auth-chars .mouth-shy,.auth-chars .mouth-error,.auth-chars .mouth-success{opacity:0;transition:opacity .14s ease}
+  .auth-chars .mouth-default{opacity:1;transition:opacity .14s ease}
+  .auth-chars .char.is-blinking .eyes-open{opacity:0}
+  .auth-chars .char.is-blinking .eyes-closed{opacity:1}
+  @keyframes authFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .auth-chars.mood-idle .char[data-char="purple"] .char-breath{animation:authFloat 4.2s ease-in-out infinite}
+  .auth-chars.mood-idle .char[data-char="black"] .char-breath{animation:authFloat 4.8s ease-in-out .4s infinite}
+  .auth-chars.mood-idle .char[data-char="orange"] .char-breath{animation:authFloat 4.4s ease-in-out .8s infinite}
+  .auth-chars.mood-idle .char[data-char="yellow"] .char-breath{animation:authFloat 4.6s ease-in-out .2s infinite}
+  .auth-chars.mood-shy .eyes-open,.auth-chars.mood-shy .mouth-default{opacity:0}
+  .auth-chars.mood-shy .eyes-closed,.auth-chars.mood-shy .mouth-shy{opacity:1}
+  .auth-chars.mood-shy .char[data-char="purple"] .char-lean{transform:translateX(-10px) rotate(-4deg)}
+  .auth-chars.mood-shy .char[data-char="black"] .char-lean{transform:translateX(-8px) rotate(-3deg)}
+  .auth-chars.mood-shy .char[data-char="orange"] .char-lean{transform:translateX(-7px) rotate(-2.5deg)}
+  .auth-chars.mood-shy .char[data-char="yellow"] .char-lean{transform:translateX(-9px) rotate(-3.5deg)}
+  .auth-chars.mood-shy .face{transform:translate(-10px,3px)}
+  .auth-chars.mood-peek .char[data-char="black"] .eyes-open,.auth-chars.mood-peek .char[data-char="orange"] .eyes-open{opacity:0}
+  .auth-chars.mood-peek .char[data-char="black"] .eyes-closed,.auth-chars.mood-peek .char[data-char="orange"] .eyes-closed{opacity:1}
+  .auth-chars.mood-peek .char[data-char="black"] .char-lean,.auth-chars.mood-peek .char[data-char="orange"] .char-lean{transform:translateX(-8px) rotate(-3deg)}
+  .auth-chars.mood-peek .char[data-char="purple"] .char-lean,.auth-chars.mood-peek .char[data-char="yellow"] .char-lean{transform:translateX(8px) rotate(3deg)}
+  .auth-chars.mood-peek .char[data-char="purple"] .face,.auth-chars.mood-peek .char[data-char="yellow"] .face{transform:translate(8px,0)}
+  .auth-chars.mood-peek .char[data-char="purple"] .pupil,.auth-chars.mood-peek .char[data-char="yellow"] .pupil{transform:translate(3.2px,0.5px)}
+  .auth-chars.mood-peek .char[data-char="purple"] .peek-lid,.auth-chars.mood-peek .char[data-char="yellow"] .peek-lid{opacity:1}
+  @keyframes authShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .auth-chars.mood-error .char{animation:authShake .45s ease}
+  .auth-chars.mood-error .brows-error,.auth-chars.mood-error .mouth-error{opacity:1}
+  .auth-chars.mood-error .mouth-default{opacity:0}
+  @keyframes authBounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(2px)}}
+  .auth-chars.mood-success .eyes-open,.auth-chars.mood-success .mouth-default{opacity:0}
+  .auth-chars.mood-success .eyes-happy,.auth-chars.mood-success .mouth-success{opacity:1}
+  .auth-chars.mood-success .char[data-char="purple"]{animation:authBounce .55s cubic-bezier(.34,1.56,.64,1)}
+  .auth-chars.mood-success .char[data-char="black"]{animation:authBounce .55s cubic-bezier(.34,1.56,.64,1) .06s}
+  .auth-chars.mood-success .char[data-char="orange"]{animation:authBounce .55s cubic-bezier(.34,1.56,.64,1) .12s}
+  .auth-chars.mood-success .char[data-char="yellow"]{animation:authBounce .55s cubic-bezier(.34,1.56,.64,1) .18s}
   .auth-card{position:relative;padding:30px;display:grid;gap:19px}
   .auth-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid #e2e6e0;border-radius:50%;background:#fff;color:#33433b;font-size:22px;cursor:pointer}
   .auth-eyebrow{margin:0 0 7px;color:#39745a;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
@@ -208,34 +256,232 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
 <body>
 <header class="topbar">
   <button class="brand" type="button" id="goHome" aria-label="Volver al inicio de Assemblai"><img class="brand-logo" src="logo-assemblai.jpg" alt=""><span><strong>Assemblai</strong><small>PLANIFICACIÓN · SEGUIMIENTO</small></span></button>
-  <nav class="toplinks" aria-label="Navegación principal"><a href="#como-funciona">Cómo funciona</a><a href="#prototipo">El prototipo</a><button class="wa-bot-btn" id="waBotOpen" type="button" command="show-modal" commandfor="waBotDialog" aria-label="Abrir Bot de WhatsApp"><img src="data:image/jpeg;base64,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" alt="" width="28" height="28"><span>Bot de WhatsApp</span></button><button class="top-action" id="navStart">＋ Registrar obra</button></nav>
+  <nav class="toplinks" aria-label="Navegación principal"><a href="#como-funciona">Cómo funciona</a><a href="#prototipo">El prototipo</a><a class="wa-bot-btn" id="waBotOpen" href="https://wa.me/@AssembleAi" target="_blank" rel="noopener noreferrer" aria-label="Abrir Bot de WhatsApp"><img src="data:image/jpeg;base64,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" alt="" width="28" height="28"><span>Bot de WhatsApp</span></a><button class="top-action" id="navStart">＋ Registrar obra</button></nav>
 </header>
 <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
-  <div class="auth-card">
-    <button class="auth-close" id="authCloseBtn" type="button" aria-label="Cerrar">×</button>
-    <div>
-      <p class="auth-eyebrow">Cuenta Assemblai</p>
-      <h2 class="auth-title" id="authTitle">Accede a tus obras</h2>
-      <p class="auth-subtitle" id="authSubtitle">Guarda y sincroniza tus proyectos para continuar desde otro dispositivo.</p>
+  <div class="auth-shell">
+    <div class="auth-stage" aria-hidden="true">
+<svg
+  id="authChars"
+  class="auth-chars mood-idle"
+  viewBox="0 0 360 300"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-label="Personajes interactivos de inicio de sesión"
+>
+  <defs>
+    <filter id="charShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.14" />
+    </filter>
+    <clipPath id="purpleEyeClipL">
+      <circle cx="106" cy="86" r="10.5" />
+    </clipPath>
+    <clipPath id="purpleEyeClipR">
+      <circle cx="142" cy="86" r="10.5" />
+    </clipPath>
+  </defs>
+
+  <ellipse class="ground-shadow" cx="180" cy="282" rx="156" ry="7.5" fill="#0F172A" opacity="0.12" />
+
+  <!-- PERSONAJE 1: MORADO (#6C3BF5) -->
+  <g class="char char-purple" data-char="purple" filter="url(#charShadow)">
+    <g class="char-breath">
+      <g class="char-lean">
+        <rect class="body-shape" x="66" y="36" width="114" height="242" rx="10" fill="#6C3BF5" />
+        <g class="face">
+          <g class="eyes-open">
+            <g class="eye eye-l">
+              <circle cx="106" cy="86" r="10.5" fill="#FFFFFF" />
+              <g class="pupil" data-max="4.4">
+                <circle cx="106" cy="86" r="5" fill="#18181B" />
+                <circle cx="104.3" cy="84.2" r="1.6" fill="#FFFFFF" />
+              </g>
+              <path class="peek-lid" d="M 93 74 Q 106 87 119 74 L 119 71 L 93 71 Z" fill="#5B2EE0" clip-path="url(#purpleEyeClipL)" />
+            </g>
+            <g class="eye eye-r">
+              <circle cx="142" cy="86" r="10.5" fill="#FFFFFF" />
+              <g class="pupil" data-max="4.4">
+                <circle cx="142" cy="86" r="5" fill="#18181B" />
+                <circle cx="140.3" cy="84.2" r="1.6" fill="#FFFFFF" />
+              </g>
+              <path class="peek-lid" d="M 129 74 Q 142 87 155 74 L 155 71 L 129 71 Z" fill="#5B2EE0" clip-path="url(#purpleEyeClipR)" />
+            </g>
+          </g>
+          <g class="eyes-closed" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path d="M 97 85 Q 106 94 115 85" />
+            <path d="M 133 85 Q 142 94 151 85" />
+          </g>
+          <g class="eyes-happy" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path d="M 97 89 Q 106 78 115 89" />
+            <path d="M 133 89 Q 142 78 151 89" />
+          </g>
+          <g class="brows-error" stroke="#18181B" stroke-width="3" stroke-linecap="round">
+            <line x1="96" y1="69" x2="114" y2="75" />
+            <line x1="152" y1="69" x2="134" y2="75" />
+          </g>
+          <path class="mouth mouth-default" d="M 116 108 Q 124 115 132 108" stroke="#18181B" stroke-width="2.8" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-shy" d="M 117 113 Q 124 107 131 113" stroke="#18181B" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-error" d="M 116 114 Q 124 106 132 114" stroke="#18181B" stroke-width="2.8" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-success" d="M 113 106 Q 124 120 135 106" stroke="#18181B" stroke-width="3" stroke-linecap="round" fill="none" />
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- PERSONAJE 2: NEGRO/CARBÓN (#1F222A) -->
+  <g class="char char-black" data-char="black" filter="url(#charShadow)">
+    <g class="char-breath">
+      <g class="char-lean">
+        <rect class="body-shape" x="172" y="106" width="84" height="172" rx="9" fill="#1F222A" />
+        <g class="face">
+          <g class="eyes-open">
+            <g class="eye eye-l">
+              <circle cx="199" cy="136" r="8.5" fill="#FFFFFF" />
+              <g class="pupil" data-max="3.5">
+                <circle cx="199" cy="136" r="4.1" fill="#18181B" />
+                <circle cx="197.6" cy="134.5" r="1.4" fill="#FFFFFF" />
+              </g>
+            </g>
+            <g class="eye eye-r">
+              <circle cx="227" cy="136" r="8.5" fill="#FFFFFF" />
+              <g class="pupil" data-max="3.5">
+                <circle cx="227" cy="136" r="4.1" fill="#18181B" />
+                <circle cx="225.6" cy="134.5" r="1.4" fill="#FFFFFF" />
+              </g>
+            </g>
+          </g>
+          <g class="eyes-closed" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" fill="none">
+            <path d="M 192 135 Q 199 143 206 135" />
+            <path d="M 220 135 Q 227 143 234 135" />
+          </g>
+          <g class="eyes-happy" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" fill="none">
+            <path d="M 192 138 Q 199 129 206 138" />
+            <path d="M 220 138 Q 227 129 234 138" />
+          </g>
+          <g class="brows-error" stroke="#E2E8F0" stroke-width="2.6" stroke-linecap="round">
+            <line x1="191" y1="122" x2="206" y2="127" />
+            <line x1="235" y1="122" x2="220" y2="127" />
+          </g>
+          <path class="mouth mouth-default" d="M 208 154 Q 213 158 218 154" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-shy" d="M 208 157 Q 213 153 218 157" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-error" d="M 207 158 Q 213 153 219 158" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-success" d="M 205 153 Q 213 162 221 153" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- PERSONAJE 3: NARANJA (#F97316) -->
+  <g class="char char-orange" data-char="orange" filter="url(#charShadow)">
+    <g class="char-breath">
+      <g class="char-lean">
+        <path class="body-shape" d="M 22 278 A 94 94 0 0 1 210 278 Z" fill="#F97316" />
+        <g class="face">
+          <g class="eyes-open">
+            <g class="eye eye-l">
+              <g class="pupil" data-max="3.8">
+                <circle cx="96" cy="228" r="7.2" fill="#18181B" />
+                <circle cx="93.6" cy="225.4" r="2.4" fill="#FFFFFF" />
+              </g>
+            </g>
+            <g class="eye eye-r">
+              <g class="pupil" data-max="3.8">
+                <circle cx="136" cy="228" r="7.2" fill="#18181B" />
+                <circle cx="133.6" cy="225.4" r="2.4" fill="#FFFFFF" />
+              </g>
+            </g>
+          </g>
+          <g class="eyes-closed" stroke="#18181B" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path d="M 88 227 Q 96 236 104 227" />
+            <path d="M 128 227 Q 136 236 144 227" />
+          </g>
+          <g class="eyes-happy" stroke="#18181B" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path d="M 88 230 Q 96 220 104 230" />
+            <path d="M 128 230 Q 136 220 144 230" />
+          </g>
+          <g class="brows-error" stroke="#18181B" stroke-width="3" stroke-linecap="round">
+            <line x1="86" y1="213" x2="104" y2="219" />
+            <line x1="146" y1="213" x2="128" y2="219" />
+          </g>
+          <path class="mouth mouth-default" d="M 103 245 Q 116 259 129 245" stroke="#18181B" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-shy" d="M 107 254 Q 116 246 125 254" stroke="#18181B" stroke-width="3" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-error" d="M 105 255 Q 116 246 127 255" stroke="#18181B" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-success" d="M 101 244 Q 116 264 131 244 Z" fill="#18181B" />
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- PERSONAJE 4: AMARILLO (#FACC15) -->
+  <g class="char char-yellow" data-char="yellow" filter="url(#charShadow)">
+    <g class="char-breath">
+      <g class="char-lean">
+        <path class="body-shape" d="M 228 278 L 228 192 A 50 50 0 0 1 328 192 L 328 278 Z" fill="#FACC15" />
+        <g class="face">
+          <g class="eyes-open">
+            <g class="eye eye-l">
+              <g class="pupil" data-max="3.4">
+                <circle cx="261" cy="194" r="6.2" fill="#18181B" />
+                <circle cx="259" cy="192" r="2.1" fill="#FFFFFF" />
+              </g>
+              <path class="peek-lid" d="M 252 186 Q 261 190 270 186" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" fill="none" />
+            </g>
+            <g class="eye eye-r">
+              <g class="pupil" data-max="3.4">
+                <circle cx="295" cy="194" r="6.2" fill="#18181B" />
+                <circle cx="293" cy="192" r="2.1" fill="#FFFFFF" />
+              </g>
+              <path class="peek-lid" d="M 286 186 Q 295 190 304 186" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" fill="none" />
+            </g>
+          </g>
+          <g class="eyes-closed" stroke="#18181B" stroke-width="2.8" stroke-linecap="round" fill="none">
+            <path d="M 254 193 Q 261 201 268 193" />
+            <path d="M 288 193 Q 295 201 302 193" />
+          </g>
+          <g class="eyes-happy" stroke="#18181B" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M 254 196 Q 261 187 268 196" />
+            <path d="M 288 196 Q 295 187 302 196" />
+          </g>
+          <g class="brows-error" stroke="#18181B" stroke-width="2.8" stroke-linecap="round">
+            <line x1="252" y1="181" x2="268" y2="186" />
+            <line x1="304" y1="181" x2="288" y2="186" />
+          </g>
+          <path class="mouth mouth-default" d="M 266 215 L 290 215" stroke="#18181B" stroke-width="3" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-shy" d="M 271 218 Q 278 214 285 218" stroke="#18181B" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-error" d="M 268 220 Q 278 212 288 220" stroke="#18181B" stroke-width="3" stroke-linecap="round" fill="none" />
+          <path class="mouth mouth-success" d="M 266 212 Q 278 226 290 212" stroke="#18181B" stroke-width="3.2" stroke-linecap="round" fill="none" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
     </div>
-    <div class="auth-tabs" role="tablist" aria-label="Acceso a cuenta">
-      <button type="button" id="tabLogin" role="tab" aria-selected="true">Iniciar sesión</button>
-      <button type="button" id="tabRegister" role="tab" aria-selected="false">Crear cuenta</button>
-    </div>
-    <form class="auth-form" id="authForm">
-      <label class="auth-field" for="authUsername">Usuario
-        <input id="authUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="2" maxlength="40" required>
-      </label>
-      <label class="auth-field" for="authPassword">Contraseña
-        <span class="auth-password"><input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required><button class="auth-toggle" id="authTogglePwd" type="button">Mostrar</button></span>
-      </label>
-      <p class="auth-message" id="authMsg" aria-live="polite"></p>
-      <button class="auth-submit" type="submit" id="authSubmitBtn">Iniciar sesión</button>
-    </form>
-    <div class="auth-session hidden" id="authSessionBox">
-      <div>Sesión activa: <strong id="authActiveUser"></strong></div>
-      <div>Código para vincular el bot de WhatsApp:<span class="auth-session-code" id="authSessionCode"></span></div>
-      <button class="auth-submit" type="button" id="authLogoutBtn">Cerrar sesión</button>
+    <div class="auth-card">
+      <button class="auth-close" id="authCloseBtn" type="button" aria-label="Cerrar">×</button>
+      <div>
+        <p class="auth-eyebrow">Cuenta Assemblai</p>
+        <h2 class="auth-title" id="authTitle">Accede a tus obras</h2>
+        <p class="auth-subtitle" id="authSubtitle">Guarda y sincroniza tus proyectos para continuar desde otro dispositivo.</p>
+      </div>
+      <div class="auth-tabs" role="tablist" aria-label="Acceso a cuenta">
+        <button type="button" id="tabLogin" role="tab" aria-selected="true">Iniciar sesión</button>
+        <button type="button" id="tabRegister" role="tab" aria-selected="false">Crear cuenta</button>
+      </div>
+      <form class="auth-form" id="authForm">
+        <label class="auth-field" for="authUsername">Usuario
+          <input id="authUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="2" maxlength="40" required>
+        </label>
+        <label class="auth-field" for="authPassword">Contraseña
+          <span class="auth-password"><input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required><button class="auth-toggle" id="authTogglePwd" type="button">Mostrar</button></span>
+        </label>
+        <p class="auth-message" id="authMsg" aria-live="polite"></p>
+        <button class="auth-submit" type="submit" id="authSubmitBtn">Iniciar sesión</button>
+      </form>
+      <div class="auth-session hidden" id="authSessionBox">
+        <div>Sesión activa: <strong id="authActiveUser"></strong></div>
+        <div>Código para vincular el bot de WhatsApp:<span class="auth-session-code" id="authSessionCode"></span></div>
+        <button class="auth-submit" type="button" id="authLogoutBtn">Cerrar sesión</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -710,7 +956,7 @@ window.HAI_CATALOG={
       }).catch(function(){});
     }
     if(!("commandForElement" in HTMLButtonElement.prototype)){
-      openBtn.addEventListener("click",function(){if(!dialog.open)dialog.showModal();});
+      if(openBtn.tagName!=="A")openBtn.addEventListener("click",function(){if(!dialog.open)dialog.showModal();});
       closeBtn.addEventListener("click",function(){dialog.close();});
     }
     if(!("closedBy" in HTMLDialogElement.prototype)){
@@ -925,7 +1171,7 @@ window.HAI_CATALOG={
       passwordInput.autocomplete=mode==="register"?"new-password":"current-password";passwordInput.minLength=mode==="register"?8:1;
       submit.textContent=mode==="register"?"Crear cuenta":"Iniciar sesión";message.textContent="";message.classList.remove("ok");renderAuth();
     }
-    if(openBtn)openBtn.addEventListener("click",function(){if(dialog&&!dialog.open)dialog.showModal();});
+    if(openBtn)openBtn.addEventListener("click",function(){if(dialog&&!dialog.open)dialog.showModal();if(window.setAuthCharactersMood)window.setAuthCharactersMood("idle");});
     if(close)close.addEventListener("click",function(){dialog.close();});
     if(loginTab)loginTab.addEventListener("click",function(){setMode("login");});
     if(registerTab)registerTab.addEventListener("click",function(){setMode("register");});
@@ -934,8 +1180,8 @@ window.HAI_CATALOG={
       event.preventDefault();message.textContent="";message.classList.remove("ok");submit.disabled=true;
       fetch("/api/auth",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:mode,username:usernameInput.value.trim(),password:passwordInput.value})})
         .then(function(response){return response.json().catch(function(){return {};}).then(function(body){if(!response.ok)throw new Error(body.error||"Error de autenticación.");return body;});})
-        .then(function(result){authUser=result.user;passwordInput.value="";message.classList.add("ok");message.textContent="Cuenta conectada como @"+authUser.username+".";renderAuth();renderPortfolio();toast("Sesión iniciada. Cargando tus obras…");return syncProjectsFromServer();})
-        .catch(function(error){message.textContent=error.message||"No se pudo conectar con el servidor.";})
+        .then(function(result){if(window.setAuthCharactersMood)window.setAuthCharactersMood("success");authUser=result.user;passwordInput.value="";message.classList.add("ok");message.textContent="Cuenta conectada como @"+authUser.username+".";renderAuth();renderPortfolio();toast("Sesión iniciada. Cargando tus obras…");return syncProjectsFromServer();})
+        .catch(function(error){if(window.setAuthCharactersMood)window.setAuthCharactersMood("error");message.textContent=error.message||"No se pudo conectar con el servidor.";})
         .finally(function(){submit.disabled=false;});
     });
     if(logout)logout.addEventListener("click",function(){
@@ -954,6 +1200,226 @@ window.HAI_CATALOG={
   renderPortfolio();
   setWizardStep(1);
   if(data.project){render();show("appView");}else{seedFormRows();show("homeView");}
+})();
+</script>
+<script>
+(() => {
+  const initAuthCharacters = () => {
+    const svg = document.getElementById('authChars');
+    if (!svg || svg.dataset.initialized === 'true') return;
+    svg.dataset.initialized = 'true';
+
+    const usernameInput = document.getElementById('authUsername');
+    const passwordInput = document.getElementById('authPassword');
+    const togglePwdBtn  = document.getElementById('authTogglePwd');
+    const modalScope    = svg.closest('.modal, [role="dialog"], dialog, form') || document;
+
+    const chars = Array.from(svg.querySelectorAll('.char')).map((el) => ({
+      el,
+      name: el.dataset.char,
+      lean: el.querySelector('.char-lean'),
+      face: el.querySelector('.face'),
+      pupils: Array.from(el.querySelectorAll('.pupil')).map((p) => ({
+        el: p,
+        max: parseFloat(p.dataset.max || '3.6')
+      }))
+    }));
+
+    const MOOD_CLASSES = ['mood-idle', 'mood-tracking', 'mood-shy', 'mood-peek', 'mood-error', 'mood-success'];
+    let currentMood = 'idle';
+    let lockedMood = null;
+    let moodTimer = null;
+    let rafId = null;
+
+    const applyMoodClass = (mood) => {
+      svg.classList.remove(...MOOD_CLASSES);
+      svg.classList.add(`mood-${mood}`);
+      currentMood = mood;
+    };
+
+    const resetTransforms = () => {
+      chars.forEach((c) => {
+        c.lean.style.transform = '';
+        c.face.style.transform = '';
+        c.pupils.forEach((p) => { p.el.style.transform = ''; });
+      });
+    };
+
+    const lookAtPoint = (targetX, targetY) => {
+      if (lockedMood || currentMood === 'shy' || currentMood === 'peek') return;
+      if (currentMood !== 'tracking') applyMoodClass('tracking');
+
+      chars.forEach((c) => {
+        const rect = c.el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.36;
+        const dx = targetX - cx;
+        const dy = targetY - cy;
+        const angle = Math.atan2(dy, dx);
+        const dist = Math.hypot(dx, dy);
+        const factor = Math.min(1, dist / 240);
+
+        c.pupils.forEach((p) => {
+          const r = p.max * Math.min(1, dist / 90);
+          const px = (Math.cos(angle) * r).toFixed(2);
+          const py = (Math.sin(angle) * r).toFixed(2);
+          p.el.style.transform = `translate(${px}px, ${py}px)`;
+        });
+
+        const fx = (Math.cos(angle) * 6.5 * factor).toFixed(2);
+        const fy = (Math.sin(angle) * 4.0 * factor).toFixed(2);
+        const rot = Math.max(-4.5, Math.min(4.5, (dx / 120) * 3.2)).toFixed(2);
+        const lx = Math.max(-4, Math.min(4, (dx / 150) * 3)).toFixed(2);
+
+        c.face.style.transform = `translate(${fx}px, ${fy}px)`;
+        c.lean.style.transform = `translateX(${lx}px) rotate(${rot}deg)`;
+      });
+    };
+
+    const lookAtUsername = () => {
+      if (!usernameInput || lockedMood) return;
+      const rect = usernameInput.getBoundingClientRect();
+      const progress = Math.min(1, (usernameInput.value.length || 0) / 24);
+      const targetX = rect.left + 16 + progress * Math.max(20, rect.width - 32);
+      const targetY = rect.top + rect.height * 0.5;
+      lookAtPoint(targetX, targetY);
+    };
+
+    const syncPasswordState = () => {
+      if (lockedMood) return;
+      if (passwordInput && document.activeElement === passwordInput) {
+        if (passwordInput.type === 'text') {
+          applyMoodClass('peek');
+        } else {
+          applyMoodClass('shy');
+        }
+      } else if (passwordInput && passwordInput.type === 'text' && passwordInput.value.length > 0) {
+        applyMoodClass('peek');
+      } else if (usernameInput && document.activeElement === usernameInput) {
+        lookAtUsername();
+      } else {
+        resetTransforms();
+        applyMoodClass('idle');
+      }
+    };
+
+    modalScope.addEventListener('pointermove', (e) => {
+      if (lockedMood || currentMood === 'shy' || currentMood === 'peek') return;
+      if (document.activeElement === usernameInput) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => lookAtPoint(e.clientX, e.clientY));
+    });
+
+    modalScope.addEventListener('pointerleave', () => {
+      if (lockedMood || currentMood === 'shy' || currentMood === 'peek') return;
+      if (document.activeElement !== usernameInput) {
+        resetTransforms();
+        applyMoodClass('idle');
+      }
+    });
+
+    if (usernameInput) {
+      usernameInput.addEventListener('focus', lookAtUsername);
+      usernameInput.addEventListener('input', lookAtUsername);
+      usernameInput.addEventListener('blur', () => {
+        setTimeout(syncPasswordState, 0);
+      });
+    }
+
+    if (passwordInput) {
+      passwordInput.addEventListener('focus', syncPasswordState);
+      passwordInput.addEventListener('input', syncPasswordState);
+      passwordInput.addEventListener('blur', () => {
+        setTimeout(syncPasswordState, 60);
+      });
+
+      const typeObserver = new MutationObserver(() => {
+        if (lockedMood) return;
+        if (passwordInput.type === 'text') {
+          applyMoodClass('peek');
+        } else if (document.activeElement === passwordInput) {
+          applyMoodClass('shy');
+        } else {
+          syncPasswordState();
+        }
+      });
+      typeObserver.observe(passwordInput, { attributes: true, attributeFilter: ['type'] });
+    }
+
+    if (togglePwdBtn) {
+      togglePwdBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          if (!passwordInput || lockedMood) return;
+          if (passwordInput.type === 'text') {
+            applyMoodClass('peek');
+          } else {
+            applyMoodClass('shy');
+          }
+        }, 0);
+      });
+    }
+
+    const scheduleBlink = (charObj) => {
+      const delay = 3000 + Math.random() * 2000;
+      setTimeout(() => {
+        const canBlink =
+          !lockedMood &&
+          (currentMood === 'idle' ||
+            currentMood === 'tracking' ||
+            (currentMood === 'peek' && (charObj.name === 'purple' || charObj.name === 'yellow')));
+
+        if (canBlink) {
+          charObj.el.classList.add('is-blinking');
+          setTimeout(() => charObj.el.classList.remove('is-blinking'), 140);
+        }
+        scheduleBlink(charObj);
+      }, delay);
+    };
+    chars.forEach((c) => scheduleBlink(c));
+
+    window.setAuthCharactersMood = (mood) => {
+      clearTimeout(moodTimer);
+
+      if (mood === 'error') {
+        lockedMood = 'error';
+        resetTransforms();
+        svg.classList.remove('mood-error');
+        void svg.offsetWidth;
+        applyMoodClass('error');
+
+        moodTimer = setTimeout(() => {
+          lockedMood = null;
+          syncPasswordState();
+        }, 600);
+        return;
+      }
+
+      if (mood === 'success') {
+        lockedMood = 'success';
+        resetTransforms();
+        svg.classList.remove('mood-success');
+        void svg.offsetWidth;
+        applyMoodClass('success');
+        return;
+      }
+
+      lockedMood = null;
+      if (['idle', 'tracking', 'shy', 'peek'].includes(mood)) {
+        if (mood === 'idle') resetTransforms();
+        applyMoodClass(mood);
+      } else {
+        syncPasswordState();
+      }
+    };
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAuthCharacters);
+  } else {
+    initAuthCharacters();
+  }
 })();
 </script>
 </body>
