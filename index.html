@@ -142,9 +142,8 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 .wa-form button:disabled{opacity:.55;cursor:not-allowed}
 .brand-logo{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
 /* Assemblai cover: scroll up to reveal the page from its beginning */
-.cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:visible;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform}
-.cinematic-intro:after{content:"";position:absolute;z-index:5;left:0;right:0;bottom:-30px;height:62px;pointer-events:none;opacity:0;background:linear-gradient(180deg,#101b19b8 0%,#101b196b 38%,#101b1900 100%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);filter:blur(9px);transition:opacity .18s ease-out}
-.cinematic-intro.touch-swipe-transition:after{opacity:1}
+.cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:hidden;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform}
+.cinematic-intro.touch-swipe-transition{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%)}
 .cinematic-intro.dismissed{pointer-events:none}.cinematic-intro.dismissed .intro-building-image{animation-play-state:paused}.cinematic-intro.touch-swipe-transition{transition:transform .72s cubic-bezier(.2,.72,.22,1),opacity .72s ease-out}
 .intro-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#c5b58a24 1px,transparent 1px),linear-gradient(90deg,#c5b58a24 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,#000 20%,transparent 78%)}
 .intro-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:1200px;background:radial-gradient(ellipse at 50% 42%,#25453c 0%,#172b29 59%,#101b19 100%);isolation:isolate}
@@ -159,7 +158,7 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 @media(max-width:600px){.intro-building-motion{height:78vh;max-width:100vw;bottom:8vh}.intro-building-shadow{width:74vw;bottom:8vh}.intro-copy{left:0;right:0;bottom:20vh;padding-inline:12px;white-space:normal}.intro-copy h1{font-size:clamp(36px,12vw,64px);letter-spacing:-.07em}.intro-hint{font-size:12px;bottom:18px;width:calc(100% - 36px)}.brand-logo{width:40px;height:40px}.brand strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.intro-building-motion,.intro-building-image,.intro-hint span,.intro-copy h1 .name-letter,.intro-hint{animation:none!important;transition:none!important}.cinematic-intro{transition:none!important}.intro-building-motion{opacity:1}.intro-copy h1 .name-letter{opacity:1;transform:none}.intro-hint{opacity:.92;transform:translateX(-50%)}}
 
-body.intro-locked{overflow:hidden}
+html.intro-locked,body.intro-locked{overflow:hidden;overscroll-behavior:none}
 @media(max-width:420px){.topbar{padding-inline:10px;gap:6px}.brand{gap:6px}.brand-logo{width:34px;height:34px}.brand strong{font-size:13px}.brand small{display:none}.toplinks{gap:5px}.wa-bot-btn{padding:6px 8px}.wa-bot-btn span{display:none}.top-action{padding:7px 8px;font-size:10px;white-space:nowrap}.intro-copy h1{font-size:clamp(34px,11vw,48px)}.intro-hint{width:calc(100% - 32px);font-size:12px}}
 </style>
 </head>
@@ -743,6 +742,7 @@ window.HAI_CATALOG={
     intro.classList.toggle("dismissed",complete);
     intro.setAttribute("aria-hidden",complete?"true":"false");
     document.body.classList.toggle("intro-locked",!complete||!!holdScroll);
+    document.documentElement.classList.toggle("intro-locked",!complete||!!holdScroll);
     if(page)page.inert=!complete||!!holdScroll;
   }
   function replayIntro(){window.scrollTo(0,0);setIntroProgress(0);intro.focus();}
@@ -754,7 +754,7 @@ window.HAI_CATALOG={
   });
   intro.addEventListener("touchstart",function(e){introTouchY=e.touches[0].clientY;revealIntroCopy();},{passive:true});
   intro.addEventListener("touchmove",function(e){if(introProgress<1)e.preventDefault();},{passive:false});
-  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){intro.classList.add("touch-swipe-transition");setIntroProgress(1,true);window.setTimeout(function(){setIntroProgress(1,false);},500);window.setTimeout(function(){intro.classList.remove("touch-swipe-transition");},800);}},{passive:true});
+  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){intro.classList.add("touch-swipe-transition");setIntroProgress(1,true);window.setTimeout(function(){window.scrollTo(0,0);setIntroProgress(1,false);intro.classList.remove("touch-swipe-transition");},1100);}},{passive:true});
   intro.addEventListener("pointermove",function(e){
     revealIntroCopy();
     if(!building||e.pointerType==="touch"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -764,7 +764,7 @@ window.HAI_CATALOG={
     if(buildingShadow){buildingShadow.style.setProperty("--shadow-x",(-x*64).toFixed(1)+"px");buildingShadow.style.setProperty("--shadow-scale",(1+Math.abs(x)*.3).toFixed(2));}
   });
   intro.addEventListener("pointerleave",function(){if(building){building.style.setProperty("--pointer-x","0px");building.style.setProperty("--pointer-y","0px");building.style.setProperty("--pointer-tilt-x","0deg");building.style.setProperty("--pointer-tilt-y","0deg");}if(scene){scene.style.setProperty("--glow-x","50%");scene.style.setProperty("--glow-y","42%");}if(buildingShadow){buildingShadow.style.setProperty("--shadow-x","0px");buildingShadow.style.setProperty("--shadow-scale","1");}});
-  document.body.classList.add("intro-locked");if(page)page.inert=true;intro.focus();
+  document.body.classList.add("intro-locked");document.documentElement.classList.add("intro-locked");if(page)page.inert=true;intro.focus();
   document.querySelectorAll("[data-replay-intro]").forEach(function(button){button.addEventListener("click",replayIntro);});
   var storedTheme=localStorage.getItem("obra-clara-theme")||"light";document.documentElement.dataset.theme=storedTheme;
   renderPortfolio();
