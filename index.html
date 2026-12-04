@@ -143,7 +143,7 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 .brand-logo{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
 /* Assemblai cover: scroll up to reveal the page from its beginning */
 .cinematic-intro{position:fixed;inset:0;z-index:100;background:#101b19;color:#f5f1e7;overflow:hidden;display:block;opacity:1;transform:translateY(var(--reveal-y,0px));transition:none;isolation:isolate;touch-action:none;will-change:transform}
-.cinematic-intro.touch-swipe-transition{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%)}
+.cinematic-intro.touch-swipe-transition{transition:transform .72s cubic-bezier(.2,.72,.22,1),opacity .72s ease-out}
 .cinematic-intro.dismissed{pointer-events:none}.cinematic-intro.dismissed .intro-building-image{animation-play-state:paused}.cinematic-intro.touch-swipe-transition{transition:transform .72s cubic-bezier(.2,.72,.22,1),opacity .72s ease-out}
 .intro-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#c5b58a24 1px,transparent 1px),linear-gradient(90deg,#c5b58a24 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,#000 20%,transparent 78%)}
 .intro-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:1200px;background:radial-gradient(ellipse at 50% 42%,#25453c 0%,#172b29 59%,#101b19 100%);isolation:isolate}
@@ -158,7 +158,9 @@ dialog#waBotDialog::backdrop{background:rgba(16,27,25,.56);backdrop-filter:blur(
 @media(max-width:600px){.intro-building-motion{height:78vh;max-width:100vw;bottom:8vh}.intro-building-shadow{width:74vw;bottom:8vh}.intro-copy{left:0;right:0;bottom:20vh;padding-inline:12px;white-space:normal}.intro-copy h1{font-size:clamp(36px,12vw,64px);letter-spacing:-.07em}.intro-hint{font-size:12px;bottom:18px;width:calc(100% - 36px)}.brand-logo{width:40px;height:40px}.brand strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.intro-building-motion,.intro-building-image,.intro-hint span,.intro-copy h1 .name-letter,.intro-hint{animation:none!important;transition:none!important}.cinematic-intro{transition:none!important}.intro-building-motion{opacity:1}.intro-copy h1 .name-letter{opacity:1;transform:none}.intro-hint{opacity:.92;transform:translateX(-50%)}}
 
-html.intro-locked,body.intro-locked{overflow:hidden;overscroll-behavior:none}
+html.intro-locked,body.intro-locked{overflow:hidden;overscroll-behavior:none;touch-action:none}
+body.intro-locked{position:fixed;inset:0;width:100%;height:100vh;height:100dvh}
+.intro-edge-blur{position:fixed;z-index:101;top:calc(100vh - 64px);top:calc(100dvh - 64px);left:0;right:0;height:128px;pointer-events:none;opacity:0;transform:translate3d(0,0,0);background:linear-gradient(180deg,#101b1952 0%,#101b1922 42%,transparent 100%);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .15s ease-out,transform .72s cubic-bezier(.2,.72,.22,1);will-change:transform,opacity}
 @media(max-width:420px){.topbar{padding-inline:10px;gap:6px}.brand{gap:6px}.brand-logo{width:34px;height:34px}.brand strong{font-size:13px}.brand small{display:none}.toplinks{gap:5px}.wa-bot-btn{padding:6px 8px}.wa-bot-btn span{display:none}.top-action{padding:7px 8px;font-size:10px;white-space:nowrap}.intro-copy h1{font-size:clamp(34px,11vw,48px)}.intro-hint{width:calc(100% - 32px);font-size:12px}}
 </style>
 </head>
@@ -172,6 +174,7 @@ html.intro-locked,body.intro-locked{overflow:hidden;overscroll-behavior:none}
   <div class="intro-scene" aria-hidden="true"><div class="intro-building-shadow"></div><div class="intro-building-motion"><img class="intro-building-image" src="assets-intro-building.png" alt=""></div><div class="intro-copy"><h1 aria-label="Assemblai"><span class="name-letter" style="--letter-index:0">A</span><span class="name-letter" style="--letter-index:1">s</span><span class="name-letter" style="--letter-index:2">s</span><span class="name-letter" style="--letter-index:3">e</span><span class="name-letter" style="--letter-index:4">m</span><span class="name-letter" style="--letter-index:5">b</span><span class="name-letter" style="--letter-index:6">l</span><span class="name-letter name-accent" style="--letter-index:7">a</span><span class="name-letter name-accent" style="--letter-index:8">i</span></h1></div></div>
   <p class="intro-hint" id="introHint">Desplázate hacia abajo para continuar <span aria-hidden="true">↓</span></p>
 </section>
+<div class="intro-edge-blur" id="introEdgeBlur" aria-hidden="true"></div>
 <main>
   <section id="homeView">
     <div class="wrap">
@@ -735,7 +738,9 @@ window.HAI_CATALOG={
   function revealIntroCopy(){intro.classList.add("interaction-started");}
   function setIntroProgress(next,holdScroll){
     introProgress=Math.max(0,Math.min(1,next));
-    intro.style.setProperty("--reveal-y",(-window.innerHeight*introProgress).toFixed(1)+"px");
+    var revealY=-window.innerHeight*introProgress;
+    intro.style.setProperty("--reveal-y",revealY.toFixed(1)+"px");
+    var edgeBlur=$("introEdgeBlur");if(edgeBlur){edgeBlur.style.transform="translate3d(0,"+revealY.toFixed(1)+"px,0)";edgeBlur.style.opacity=Math.min(1,introProgress*7).toFixed(3);}
     intro.style.opacity=(1-Math.min(1,Math.max(0,(introProgress-.72)/.28))).toFixed(3);
     var complete=introProgress>=.999;
     introDismissed=complete;
@@ -754,7 +759,7 @@ window.HAI_CATALOG={
   });
   intro.addEventListener("touchstart",function(e){introTouchY=e.touches[0].clientY;revealIntroCopy();},{passive:true});
   intro.addEventListener("touchmove",function(e){if(introProgress<1)e.preventDefault();},{passive:false});
-  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){intro.classList.add("touch-swipe-transition");setIntroProgress(1,true);window.setTimeout(function(){window.scrollTo(0,0);setIntroProgress(1,false);intro.classList.remove("touch-swipe-transition");},1100);}},{passive:true});
+  intro.addEventListener("touchend",function(e){var swipeDistance=introTouchY-e.changedTouches[0].clientY;if(introProgress<1&&swipeDistance>42){e.preventDefault();intro.classList.add("touch-swipe-transition");setIntroProgress(1,true);window.setTimeout(function(){window.scrollTo(0,0);setIntroProgress(1,false);intro.classList.remove("touch-swipe-transition");},1100);}},{passive:false});
   intro.addEventListener("pointermove",function(e){
     revealIntroCopy();
     if(!building||e.pointerType==="touch"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
