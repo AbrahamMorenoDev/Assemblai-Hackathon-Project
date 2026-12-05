@@ -990,11 +990,12 @@ window.HAI_CATALOG={
     button.disabled=true;button.textContent="Preparando PDF…";$("bookDownloadStatus").textContent="Generando el archivo…";
     try{
       var pdf=window.generateWorkBookPdf({project:data.project,tasks:data.tasks,materials:data.materials,logs:logs,period:period,range:{start:start,end:end}});
-      if(!pdf||!(pdf.blob instanceof Blob)||!pdf.filename)throw new Error("El generador no devolvió un archivo PDF descargable.");
-      var url=URL.createObjectURL(pdf.blob),link=document.createElement("a");link.href=url;link.download=pdf.filename;link.style.display="none";document.body.appendChild(link);link.click();link.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},60000);
+      if(!pdf||!pdf.blob||typeof pdf.blob.size!=="number"||pdf.blob.size===0||!pdf.filename)throw new Error("El generador no devolvió un archivo PDF válido.");
+      if(typeof URL.createObjectURL!=="function")throw new Error("Este navegador no permite crear el archivo para descargar.");
+      var url=URL.createObjectURL(pdf.blob),link=document.createElement("a");link.href=url;link.download=pdf.filename;link.setAttribute("aria-hidden","true");link.style.position="fixed";link.style.left="-10000px";link.style.width="1px";link.style.height="1px";document.body.appendChild(link);link.click();link.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},60000);
       $("bookDialog").close();toast("Descarga del libro de obra iniciada.");
     }
-    catch(error){console.error("Work book PDF failed:",error);$("bookDownloadStatus").textContent="No se pudo preparar la descarga. Recarga la página e inténtalo otra vez.";toast("No se pudo generar o descargar el PDF.");}
+    catch(error){console.error("Work book PDF failed:",error);var reason=error&&error.message?String(error.message):"Error desconocido";$("bookDownloadStatus").textContent="No se pudo preparar la descarga: "+reason;toast("No se pudo generar o descargar el PDF. Revisa el detalle del diálogo.");}
     finally{button.disabled=false;button.textContent="Descargar PDF";refreshBookPreview();}
   };
   $("projectSelect").addEventListener("change",function(){activateProject(this.value);});
