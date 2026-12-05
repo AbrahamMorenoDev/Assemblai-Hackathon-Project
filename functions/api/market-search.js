@@ -17,6 +17,22 @@ function safeProductLink(value) {
   }
 }
 
+function providerFailure(status) {
+  if (status === 401) {
+    return { code: "PROVIDER_AUTH", error: "La clave de búsqueda configurada en Cloudflare no es válida. Revisa el secreto SERPAPI_API_KEY." };
+  }
+  if (status === 403) {
+    return { code: "PROVIDER_FORBIDDEN", error: "La cuenta de búsqueda no tiene permiso para consultar precios. Revisa el estado de SerpApi." };
+  }
+  if (status === 429) {
+    return { code: "PROVIDER_QUOTA", error: "Se alcanzó el límite de búsquedas de SerpApi. Revisa la cuota y el límite horario de la cuenta." };
+  }
+  if (status === 400) {
+    return { code: "PROVIDER_REQUEST", error: "SerpApi rechazó la consulta. Prueba con un nombre de material más corto." };
+  }
+  return { code: "PROVIDER_UNAVAILABLE", error: "SerpApi no pudo completar la búsqueda en este momento. Inténtalo de nuevo más tarde." };
+}
+
 export async function onRequestGet({ request, env }) {
   if (!isSameOrigin(request)) return json({ error: "Origen de solicitud no permitido." }, 403);
 
@@ -35,15 +51,28 @@ export async function onRequestGet({ request, env }) {
     location: location || "Ecuador",
     google_domain: "google.com",
     gl: "ec",
-    hl: "es-419",
+    hl: "es",
     api_key: apiKey,
   }).toString();
 
   try {
     const upstream = await fetch(upstreamUrl, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
-    const data = await upstream.json();
-    if (!upstream.ok || data.error) {
-      return json({ error: "El proveedor de búsqueda no pudo completar la consulta. Inténtalo de nuevo más tarde." }, 502);
+    let data;
+    try {
+      data = await upstream.json();
+    } catch {
+      console.error("[market-search] SerpApi returned a non-JSON response", { status: upstream.status });
+      return json(providerFailure(upstream.status >= 400 ? upstream.status : 502), 502);
+    }
+
+    if (!upstream.ok) {
+      console.error("[market-search] SerpApi request failed", { status: upstream.status });
+      return json(providerFailure(upstream.status), 502);
+    }
+
+    if (data.search_metadata?.status === "Error") {
+      console.error("[market-search] SerpApi search processing failed", { status: upstream.status, searchStatus: data.search_metadata.status });
+      return json(providerFailure(502), 502);
     }
 
     const offers = (Array.isArray(data.shopping_results) ? data.shopping_results : [])
