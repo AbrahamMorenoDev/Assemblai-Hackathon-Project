@@ -17,7 +17,68 @@ function safeProductLink(value) {
   }
 }
 
-function providerFailure(status) {
+const countryCodes = new Map([
+  ["argentina", "ar"], ["australia", "au"], ["bolivia", "bo"], ["brazil", "br"], ["brasil", "br"],
+  ["canada", "ca"], ["chile", "cl"], ["china", "cn"], ["colombia", "co"], ["costa rica", "cr"],
+  ["cuba", "cu"], ["dominican republic", "do"], ["republica dominicana", "do"], ["ecuador", "ec"],
+  ["el salvador", "sv"], ["france", "fr"], ["francia", "fr"], ["germany", "de"], ["alemania", "de"],
+  ["guatemala", "gt"], ["honduras", "hn"], ["india", "in"], ["ireland", "ie"], ["italy", "it"],
+  ["italia", "it"], ["japan", "jp"], ["mexico", "mx"], ["netherlands", "nl"],
+  ["paises bajos", "nl"], ["nicaragua", "ni"], ["panama", "pa"], ["paraguay", "py"], ["peru", "pe"],
+  ["portugal", "pt"], ["puerto rico", "pr"], ["spain", "es"], ["espana", "es"], ["united kingdom", "gb"],
+  ["reino unido", "gb"], ["uk", "gb"], ["united states", "us"], ["united states of america", "us"],
+  ["estados unidos", "us"], ["usa", "us"], ["uruguay", "uy"], ["venezuela", "ve"],
+]);
+
+function normalizeLocationText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function resolveSearchRegion(value) {
+  const parts = String(value || "Ecuador").split(",").map((part) => part.trim()).filter(Boolean);
+  const full = normalizeLocationText(value);
+  let country = parts.at(-1) || "Ecuador";
+  let cityParts = parts.slice(0, -1);
+  let code = countryCodes.get(normalizeLocationText(country));
+
+  if (!code) {
+    const codeCandidate = normalizeLocationText(country);
+    if (/^[a-z]{2}$/.test(codeCandidate)) code = codeCandidate;
+  }
+
+  if (!code) {
+    const matchingCountry = [...countryCodes.entries()]
+      .sort(([left], [right]) => right.length - left.length)
+      .find(([name]) => full === name || full.endsWith(` ${name}`));
+    if (matchingCountry) {
+      code = matchingCountry[1];
+      const cityText = full.slice(0, full.length - matchingCountry[0].length).trim().replace(/,$/, "").trim();
+      cityParts = cityText ? [cityText] : [];
+    }
+  }
+
+  return {
+    gl: code || "ec",
+    location: code && cityParts.length ? cityParts.join(",") : (code ? "" : parts.join(",")),
+  };
+}
+
+function safeProviderDetail(value, apiKey) {
+  return String(value || "")
+    .replaceAll(apiKey, "[clave oculta]")
+    .replace(/api_key\s*[=:]\s*[^&\s]+/gi, "api_key=[oculta]")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
+}
+
+function providerFailure(status, detail = "") {
   if (status === 401) {
     return { code: "PROVIDER_AUTH", error: "La clave de búsqueda configurada en Cloudflare no es válida. Revisa el secreto SERPAPI_API_KEY." };
   }
@@ -28,7 +89,10 @@ function providerFailure(status) {
     return { code: "PROVIDER_QUOTA", error: "Se alcanzó el límite de búsquedas de SerpApi. Revisa la cuota y el límite horario de la cuenta." };
   }
   if (status === 400) {
-    return { code: "PROVIDER_REQUEST", error: "SerpApi rechazó la búsqueda para esta región o configuración. Revisa el país y vuelve a intentarlo." };
+    return {
+      code: "PROVIDER_REQUEST",
+      error: detail ? `SerpApi rechazó la solicitud: ${detail}` : "SerpApi rechazó los parámetros de búsqueda. Revisa la ciudad, el país y el término del material.",
+    };
   }
   return { code: "PROVIDER_UNAVAILABLE", error: "SerpApi no pudo completar la búsqueda en este momento. Inténtalo de nuevo más tarde." };
 }
@@ -43,18 +107,20 @@ export async function onRequestGet({ request, env }) {
   const query = String(url.searchParams.get("q") || "").trim().replace(/\s+/g, " ");
   const location = String(url.searchParams.get("location") || "Ecuador").trim().replace(/[\r\n]/g, " ").slice(0, 100);
   if (query.length < 2 || query.length > 120) return json({ error: "Escribe un material de entre 2 y 120 caracteres." }, 400);
+  const region = resolveSearchRegion(location);
 
   const upstreamUrl = new URL("https://serpapi.com/search.json");
-  upstreamUrl.search = new URLSearchParams({
+  const upstreamParams = new URLSearchParams({
     engine: "google",
     tbm: "shop",
     q: query + " construcción",
-    location: location || "Ecuador",
     google_domain: "google.com",
-    gl: "ec",
+    gl: region.gl,
     hl: "es",
     api_key: apiKey,
-  }).toString();
+  });
+  if (region.location) upstreamParams.set("location", region.location);
+  upstreamUrl.search = upstreamParams.toString();
 
   try {
     const upstream = await fetch(upstreamUrl, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
@@ -67,13 +133,15 @@ export async function onRequestGet({ request, env }) {
     }
 
     if (!upstream.ok) {
-      console.error("[market-search] SerpApi request failed", { status: upstream.status });
-      return json(providerFailure(upstream.status), 502);
+      const detail = safeProviderDetail(data.error, apiKey);
+      console.error("[market-search] SerpApi request failed", { status: upstream.status, detail });
+      return json(providerFailure(upstream.status, detail), 502);
     }
 
     if (data.search_metadata?.status === "Error") {
-      console.error("[market-search] SerpApi search processing failed", { status: upstream.status, searchStatus: data.search_metadata.status });
-      return json(providerFailure(502), 502);
+      const detail = safeProviderDetail(data.error, apiKey);
+      console.error("[market-search] SerpApi search processing failed", { status: upstream.status, searchStatus: data.search_metadata.status, detail });
+      return json({ code: "PROVIDER_SEARCH", error: detail ? `SerpApi no pudo completar la búsqueda: ${detail}` : providerFailure(502).error }, 502);
     }
 
     const offers = (Array.isArray(data.shopping_results) ? data.shopping_results : [])
