@@ -7,6 +7,7 @@ Este proyecto compila sus recursos estáticos con `npm run build` y usa Cloudfla
 - `GET/POST/DELETE /api/auth`: registro, inicio/cierre de sesión y cookie firmada.
 - `GET/POST /api/projects`: consulta y sincronización de obras de la cuenta activa.
 - `GET /api/market-search`: consulta resultados de Google Shopping a través de SerpApi para el país y ciudad seleccionados; la disponibilidad depende de la cobertura de la región.
+- `GET /api/market-search-usage`: muestra el uso de búsquedas gratuito de la cuenta conectada.
 - `GET /api/exchange-rate`: obtiene una tasa de referencia entre monedas desde Frankfurter para adaptar los resultados y guardar el precio en la moneda del proyecto.
 
 ## Conectar GitHub
@@ -31,6 +32,14 @@ En **Settings → Variables and Secrets**, agrega las variables para producción
 - `SERPAPI_API_KEY`: secreto del servidor para el buscador de precios. Crea una clave en SerpApi y agrégala en producción y Preview si vas a probar ambos ambientes. No la añadas al ZIP ni al código del navegador.
 
 Configura secretos solo en el servidor. Después de modificar variables, vuelve a desplegar para que la versión publicada las use. El esquema de Supabase está documentado en `supabase/schema.sql`.
+
+## Búsquedas de materiales y países compatibles
+
+El buscador requiere iniciar sesión y permite hasta 20 consultas exitosas por cuenta. La cuota se reserva y valida en el servidor; una consulta rechazada por SerpApi se devuelve al contador. Para activarla, aplica una vez `supabase/material-search-quota.sql` desde Supabase → SQL Editor. La Function devuelve un aviso explícito mientras falte esta migración. La cuota es acumulada por cuenta y no se reinicia automáticamente.
+
+El selector usa únicamente códigos de país admitidos por SerpApi para Google Shopping. Ecuador no está disponible en esa lista; para una referencia cercana el selector inicial usa Colombia. Los resultados se ordenan por similitud con el material, y la mediana/rango se calculan con hasta ocho títulos coincidentes. La confianza depende del número y similitud de las ofertas; compara siempre la tienda, presentación y condiciones antes de usar el valor.
+
+La conversión de divisas ofrece monedas publicadas por Frankfurter. Si una moneda local no está disponible en su catálogo de tasas, selecciona otra moneda compatible, por ejemplo USD o EUR.
 
 El buscador permite elegir un país de referencia y una moneda de visualización en Materiales y durante el registro. El usuario pulsa **Adaptar precios** para convertir las ofertas; las tasas de referencia vienen de Frankfurter y muestran su fecha. Las cotizaciones no son tasas de caja ni precios finales. Al agregar una oferta al material, el valor se convierte a la moneda elegida para la obra. La búsqueda presenta hasta 30 ofertas con precio numérico y calcula su mediana. La cobertura depende de Google Shopping y de los comercios indexados para la ubicación seleccionada; presentación, IVA, transporte y stock pueden variar. Revisa cada tienda antes de comprar. `SERPAPI_API_KEY` es necesario para la búsqueda; la conversión no requiere otra clave.
 
