@@ -71,14 +71,12 @@
 @keyframes timeline{to{width:100%}}
 @media(max-width:760px){.wizard-guide{align-items:flex-start;flex-direction:column;gap:10px}.wizard-track{min-width:0;width:100%}.wizard-steps{justify-content:space-between}.intro-camera{width:150vw;height:110vw;max-height:none;top:7%}.intro-copy{left:22px;right:18px;bottom:65px}.intro-copy h1{letter-spacing:-4px}.intro-footnote{display:none}.example-heading{align-items:flex-start;flex-direction:column;gap:5px}.head-actions{gap:8px}}
 @media(max-width:520px){.wizard-actions{flex-wrap:wrap}.wizard-actions>span{order:-1;width:100%;text-align:center}.wizard-actions .btn{flex:1}.wizard-steps span{font-size:10px;gap:4px}.wizard-steps i{width:24px;height:24px}.intro-camera{width:185vw;height:138vw;top:6%}.intro-copy h1{font-size:62px}.intro-overline{font-size:9px}.intro-copy p{font-size:19px}.intro-enter{min-height:50px;font-size:14px}.intro-skip{font-size:12px;padding:10px 13px}}
-@media(prefers-reduced-motion:reduce){.intro-camera,.piece,.intro-copy,.intro-enter,.intro-progress span{animation:none!important}.piece{opacity:1!important;translate:0 0!important;rotate:0!important}.intro-copy,.intro-enter{opacity:1!important;transform:none!important}.cinematic-intro{transition:none!important}}
 .intro-copy,.intro-enter{visibility:hidden}.intro-copy{animation-name:introCopyIn}.intro-enter{animation-name:introButtonIn}
 @keyframes introCopyIn{from{opacity:0;visibility:hidden;transform:translateY(24px)}to{opacity:1;visibility:visible;transform:translateY(0)}}
 @keyframes introButtonIn{from{opacity:0;visibility:hidden;transform:translateY(10px)}to{opacity:1;visibility:visible;transform:translateY(0)}}
 :root[data-theme="dark"] .wizard-guide{background:var(--white);border-color:var(--line)}
 :root[data-theme="dark"] .wizard-steps i{background:#252d27}
 :root[data-theme="dark"] .brand-icon{background:#eaf0e8;color:#20372d}
-@media(prefers-reduced-motion:reduce){.intro-copy,.intro-enter{visibility:visible!important;opacity:1!important;transform:none!important}}
 .cinematic-intro{background:#101b19}.cinematic-intro:after{content:"";position:absolute;inset:32% 0 0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 0%,#101b1940 34%,#101b19ed 100%)}
 .intro-glow{background:radial-gradient(ellipse at 50% 35%,#66817436 0%,transparent 56%)}
 .intro-camera{position:absolute;inset:0;width:auto;height:auto;max-width:none;max-height:none;z-index:0;transform:none;animation:none;perspective:none}
