@@ -28,7 +28,7 @@ function providerFailure(status) {
     return { code: "PROVIDER_QUOTA", error: "Se alcanzó el límite de búsquedas de SerpApi. Revisa la cuota y el límite horario de la cuenta." };
   }
   if (status === 400) {
-    return { code: "PROVIDER_REQUEST", error: "SerpApi rechazó la consulta. Prueba con un nombre de material más corto." };
+    return { code: "PROVIDER_REQUEST", error: "SerpApi rechazó la búsqueda para esta región o configuración. Revisa el país y vuelve a intentarlo." };
   }
   return { code: "PROVIDER_UNAVAILABLE", error: "SerpApi no pudo completar la búsqueda en este momento. Inténtalo de nuevo más tarde." };
 }
@@ -46,7 +46,8 @@ export async function onRequestGet({ request, env }) {
 
   const upstreamUrl = new URL("https://serpapi.com/search.json");
   upstreamUrl.search = new URLSearchParams({
-    engine: "google_shopping",
+    engine: "google",
+    tbm: "shop",
     q: query + " construcción",
     location: location || "Ecuador",
     google_domain: "google.com",
