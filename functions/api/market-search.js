@@ -18,17 +18,30 @@ function safeProductLink(value) {
 }
 
 const countryCodes = new Map([
-  ["argentina", "ar"], ["australia", "au"], ["bolivia", "bo"], ["brazil", "br"], ["brasil", "br"],
+  ["argentina", "ar"], ["australia", "au"], ["austria", "at"], ["bolivia", "bo"], ["brazil", "br"], ["brasil", "br"],
+  ["belgium", "be"], ["belgica", "be"], ["china", "cn"], ["south korea", "kr"], ["corea del sur", "kr"],
   ["canada", "ca"], ["chile", "cl"], ["china", "cn"], ["colombia", "co"], ["costa rica", "cr"],
   ["cuba", "cu"], ["dominican republic", "do"], ["republica dominicana", "do"], ["ecuador", "ec"],
   ["el salvador", "sv"], ["france", "fr"], ["francia", "fr"], ["germany", "de"], ["alemania", "de"],
-  ["guatemala", "gt"], ["honduras", "hn"], ["india", "in"], ["ireland", "ie"], ["italy", "it"],
-  ["italia", "it"], ["japan", "jp"], ["mexico", "mx"], ["netherlands", "nl"],
+  ["guatemala", "gt"], ["honduras", "hn"], ["india", "in"], ["indonesia", "id"], ["ireland", "ie"], ["irlanda", "ie"], ["italy", "it"],
+  ["italia", "it"], ["japan", "jp"], ["japon", "jp"], ["kenya", "ke"], ["mexico", "mx"], ["morocco", "ma"], ["marruecos", "ma"], ["netherlands", "nl"],
   ["paises bajos", "nl"], ["nicaragua", "ni"], ["panama", "pa"], ["paraguay", "py"], ["peru", "pe"],
-  ["portugal", "pt"], ["puerto rico", "pr"], ["spain", "es"], ["espana", "es"], ["united kingdom", "gb"],
+  ["portugal", "pt"], ["puerto rico", "pr"], ["saudi arabia", "sa"], ["arabia saudita", "sa"], ["singapore", "sg"], ["singapur", "sg"],
+  ["south africa", "za"], ["sudafrica", "za"], ["spain", "es"], ["espana", "es"], ["switzerland", "ch"], ["suiza", "ch"], ["sweden", "se"], ["suecia", "se"],
+  ["new zealand", "nz"], ["nueva zelanda", "nz"], ["norway", "no"], ["noruega", "no"], ["denmark", "dk"], ["dinamarca", "dk"], ["poland", "pl"], ["polonia", "pl"],
+  ["turkey", "tr"], ["turkiye", "tr"], ["thailand", "th"], ["tailandia", "th"], ["philippines", "ph"], ["filipinas", "ph"],
+  ["egypt", "eg"], ["egipto", "eg"], ["nigeria", "ng"], ["united arab emirates", "ae"], ["emiratos arabes unidos", "ae"], ["united kingdom", "gb"],
   ["reino unido", "gb"], ["uk", "gb"], ["united states", "us"], ["united states of america", "us"],
   ["estados unidos", "us"], ["usa", "us"], ["uruguay", "uy"], ["venezuela", "ve"],
 ]);
+
+const countryCurrencies = {
+  ae: "AED", ar: "ARS", at: "EUR", au: "AUD", be: "EUR", bo: "BOB", br: "BRL", ca: "CAD", ch: "CHF", cl: "CLP", cn: "CNY", co: "COP", cr: "CRC",
+  de: "EUR", dk: "DKK", do: "DOP", ec: "USD", eg: "EGP", es: "EUR", fr: "EUR", gb: "GBP", gt: "GTQ", hn: "HNL",
+  id: "IDR", ie: "EUR", in: "INR", it: "EUR", jp: "JPY", ke: "KES", kr: "KRW", ma: "MAD", mx: "MXN", ng: "NGN", ni: "NIO", nl: "EUR", no: "NOK", nz: "NZD", pa: "USD", pe: "PEN",
+  fi: "EUR", gr: "EUR", ph: "PHP", pl: "PLN", pt: "EUR", py: "PYG", sa: "SAR", se: "SEK", sg: "SGD", si: "EUR", sk: "EUR", sv: "USD", th: "THB", tr: "TRY", us: "USD", uy: "UYU", ve: "VES", za: "ZAR",
+};
+const supportedCountryCodes = new Set([...countryCodes.values(), "ae", "at", "be", "ch", "cn", "dk", "eg", "fi", "gr", "id", "ke", "kr", "ma", "ng", "no", "nz", "ph", "pl", "se", "sg", "si", "sk", "th", "tr", "za"]);
 
 function normalizeLocationText(value) {
   return String(value || "")
@@ -105,9 +118,14 @@ export async function onRequestGet({ request, env }) {
 
   const url = new URL(request.url);
   const query = String(url.searchParams.get("q") || "").trim().replace(/\s+/g, " ");
-  const location = String(url.searchParams.get("location") || "Ecuador").trim().replace(/[\r\n]/g, " ").slice(0, 100);
+  const country = String(url.searchParams.get("country") || "").trim().toLowerCase();
+  const city = String(url.searchParams.get("city") || "").trim().replace(/[\r\n]/g, " ").slice(0, 80);
+  const legacyLocation = String(url.searchParams.get("location") || "Ecuador").trim().replace(/[\r\n]/g, " ").slice(0, 100);
   if (query.length < 2 || query.length > 120) return json({ error: "Escribe un material de entre 2 y 120 caracteres." }, 400);
-  const region = resolveSearchRegion(location);
+  const region = supportedCountryCodes.has(country)
+    ? { gl: country, location: city }
+    : resolveSearchRegion(legacyLocation);
+  const currency = countryCurrencies[region.gl] || "USD";
 
   const upstreamUrl = new URL("https://serpapi.com/search.json");
   const upstreamParams = new URLSearchParams({
@@ -149,7 +167,7 @@ export async function onRequestGet({ request, env }) {
         title: String(item.title || "Producto sin nombre").slice(0, 220),
         store: String(item.source || "Tienda no identificada").slice(0, 100),
         price: Number(item.extracted_price),
-        currency: "USD",
+        currency,
         link: safeProductLink(item.product_link || item.link),
         delivery: String(item.delivery || "").slice(0, 160),
       }))
@@ -160,8 +178,9 @@ export async function onRequestGet({ request, env }) {
     const prices = offers.map((offer) => offer.price);
     return json({
       query,
-      location: location || "Ecuador",
-      currency: "USD",
+      location: [city, country ? country.toUpperCase() : legacyLocation].filter(Boolean).join(", ") || "Ecuador",
+      country: region.gl,
+      currency,
       median: prices.length ? median(prices) : null,
       low: prices.length ? Math.min(...prices) : null,
       high: prices.length ? Math.max(...prices) : null,

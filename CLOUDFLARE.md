@@ -6,7 +6,8 @@ Este proyecto compila sus recursos estáticos con `npm run build` y usa Cloudfla
 - `POST /api/chat`: envía mensajes al proveedor Groq usando variables de entorno.
 - `GET/POST/DELETE /api/auth`: registro, inicio/cierre de sesión y cookie firmada.
 - `GET/POST /api/projects`: consulta y sincronización de obras de la cuenta activa.
-- `GET /api/market-search`: consulta Google Shopping a través de SerpApi para comparar precios referenciales en Ecuador.
+- `GET /api/market-search`: consulta resultados de Google Shopping a través de SerpApi para el país y ciudad seleccionados; la disponibilidad depende de la cobertura de la región.
+- `GET /api/exchange-rate`: obtiene una tasa de referencia entre monedas desde Frankfurter para adaptar los resultados y guardar el precio en la moneda del proyecto.
 
 ## Conectar GitHub
 
@@ -31,7 +32,7 @@ En **Settings → Variables and Secrets**, agrega las variables para producción
 
 Configura secretos solo en el servidor. Después de modificar variables, vuelve a desplegar para que la versión publicada las use. El esquema de Supabase está documentado en `supabase/schema.sql`.
 
-El buscador presenta hasta 30 ofertas que incluyen un precio numérico y calcula la mediana de esos precios. La cobertura depende de Google Shopping y de los comercios indexados para la ubicación seleccionada; la presentación, IVA, transporte y stock pueden variar. Revisa cada tienda antes de comprar. El secreto `SERPAPI_API_KEY` es necesario para usar esta función.
+El buscador permite elegir un país de referencia y una moneda de visualización en Materiales y durante el registro. El usuario pulsa **Adaptar precios** para convertir las ofertas; las tasas de referencia vienen de Frankfurter y muestran su fecha. Las cotizaciones no son tasas de caja ni precios finales. Al agregar una oferta al material, el valor se convierte a la moneda elegida para la obra. La búsqueda presenta hasta 30 ofertas con precio numérico y calcula su mediana. La cobertura depende de Google Shopping y de los comercios indexados para la ubicación seleccionada; presentación, IVA, transporte y stock pueden variar. Revisa cada tienda antes de comprar. `SERPAPI_API_KEY` es necesario para la búsqueda; la conversión no requiere otra clave.
 
 **Despliegue con Functions:** el ZIP de solo `dist/` sirve la interfaz estática, pero no contiene los endpoints. El arrastrar y soltar en el dashboard no compila Pages Functions. Para desplegar el proyecto completo, extrae el ZIP de Pages y usa la integración Git o Wrangler desde la carpeta raíz, conservando `functions/` junto a `dist/` (por ejemplo, `npx wrangler pages deploy dist --project-name NOMBRE_DEL_PROYECTO`).
 
