@@ -956,7 +956,11 @@ window.HAI_CATALOG={
   async function searchMarketPrices(event){
     event.preventDefault();var query=$("marketQuery").value.trim(),location=$("marketLocation").value.trim()||"Ecuador",button=$("marketSearchButton");if(!query)return;
     button.disabled=true;button.textContent="Buscando…";$("marketStatus").textContent="Consultando ofertas disponibles en "+location+"…";$("marketSummary").classList.add("hidden");$("marketResults").innerHTML="";
-    try{var params=new URLSearchParams({q:query,location:location}),response=await fetch("/api/market-search?"+params.toString(),{headers:{Accept:"application/json"}}),data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo completar la consulta.");renderMarketPrices(data);}
+    try{
+      var params=new URLSearchParams({q:query,location:location}),response=await fetch("/api/market-search?"+params.toString(),{headers:{Accept:"application/json"}}),contentType=(response.headers.get("content-type")||"").toLowerCase();
+      if(!contentType.includes("application/json")){var responseText=await response.text();if(/<!doctype\s+html|<html/i.test(responseText))throw new Error("Cloudflare respondió con una página HTML: la Function /api/market-search no está activa en este despliegue. Publica Pages Functions mediante Git o Wrangler; el arrastrar y soltar solo publica archivos estáticos.");throw new Error("El endpoint de precios respondió un formato inesperado (HTTP "+response.status+"). Revisa el despliegue de Pages Functions.");}
+      var data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo completar la consulta (HTTP "+response.status+").");if(!data||!Array.isArray(data.offers))throw new Error("El endpoint respondió, pero no devolvió el formato de precios esperado.");renderMarketPrices(data);
+    }
     catch(error){$("marketStatus").textContent=error&&error.message?error.message:"No se pudo buscar el precio. Inténtalo de nuevo.";}
     finally{button.disabled=false;button.textContent="Buscar precios";}
   }
