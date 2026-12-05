@@ -170,7 +170,14 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
 @media(max-width:420px){.topbar{padding-inline:8px;gap:5px}.brand{gap:5px}.brand-logo{width:32px;height:32px}.brand strong{font-size:12px}.brand small{display:none}.toplinks{gap:4px}.wa-bot-btn{padding:5px 7px;gap:5px;font-size:10px;min-height:44px}.wa-bot-btn img{width:25px;height:25px}.wa-bot-btn span{display:inline}.top-action{padding:7px 7px;font-size:9px;white-space:nowrap}.intro-copy h1{font-size:clamp(34px,11vw,48px)}.intro-hint{width:calc(100% - 32px);font-size:12px}}
 </style>
 <style>
-  .auth-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #d8ddd7;border-radius:999px;background:#fff;color:#263a32;padding:9px 13px;font:inherit;font-size:13px;line-height:1;font-weight:600;cursor:pointer;white-space:nowrap}
+.copilot-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 18px;margin-bottom:16px;border-left:4px solid var(--orange);background:var(--white)}
+.copilot-strip-copy{display:grid;gap:5px;min-width:240px;flex:1}
+.copilot-strip-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.copilot-strip-copy strong{font-size:14px;color:var(--ink)}
+.copilot-strip-list{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.copilot-strip-actions{display:flex;gap:8px;flex-wrap:wrap}
+:root[data-theme="dark"] .copilot-strip{background:var(--white);border-left-color:#88b39d}
+.auth-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #d8ddd7;border-radius:999px;background:#fff;color:#263a32;padding:9px 13px;font:inherit;font-size:13px;line-height:1;font-weight:600;cursor:pointer;white-space:nowrap}
   .auth-btn:hover{border-color:#39745a;background:#f7f8f4}
   .auth-btn.logged{background:#e9f1ec;border-color:#c8dacf}
   .auth-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:0;border:1px solid #dfe4dd;border-radius:22px;background:#fff;color:#202522;box-shadow:0 28px 90px #10241e40}
@@ -606,6 +613,7 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
       </div>
       <div id="overviewTab">
         <section class="panel book-cta" aria-labelledby="bookCtaTitle"><div><h2 id="bookCtaTitle">Libro de obra listo para compartir</h2><p>Descarga el registro semanal o mensual con jornadas, personal, materiales y gastos.</p></div><button type="button" class="btn primary" id="openBookDialog">▤ Descargar libro de obra</button></section>
+        <section class="panel copilot-strip" id="copilotAlerts" aria-live="polite"></section>
         <div class="board-grid">
           <article class="panel panel-pad"><div class="panel-title"><h2>Vista del proyecto</h2><span id="projectVisualNote">Referencia ilustrativa</span></div>
             <div class="house-scene" id="houseScene">
@@ -1057,7 +1065,32 @@ window.HAI_CATALOG={
     $("projectLocation").textContent=p.location||"Ubicación no indicada";$("projectArea").textContent=p.area?nfmt(p.area)+" "+(p.areaUnit||""):"Alcance por definir";
     $("kProgress").textContent=t.progress+"%";$("planProgress").textContent=t.progress+"%";$("planBar").style.width=t.progress+"%";$("kEstimate").textContent=money(t.estimate,p.currency);$("kSpent").textContent=money(t.spent,p.currency);$("kDays").textContent=data.logs.length;
     $("planFacts").innerHTML='<div class="summary-list"><div class="summary-row"><span>Inicio previsto</span><b>'+(p.start?new Date(p.start+"T12:00:00").toLocaleDateString("es-EC"):"Sin fecha")+'</b></div><div class="summary-row"><span>Cuadrilla</span><b>'+(p.crew||"Sin dato")+' personas · '+(p.hours||"—")+' h/día</b></div><div class="summary-row"><span>Duración secuencial estimada</span><b>'+(t.days?t.days+" días":"Por definir")+'</b></div><div class="summary-row"><span>Presupuesto objetivo</span><b>'+(p.budget?money(p.budget,p.currency):"No indicado")+'</b></div><div class="summary-row"><span>Materiales</span><b>'+money(t.materialCost,p.currency)+'</b></div><div class="summary-row"><span>Mano de obra</span><b>'+money(t.labor,p.currency)+'</b></div></div>';
+    renderCopilotAlerts(p,t);
     renderTasks();renderMaterials();renderLogs();showTab("overview");
+  }
+  function renderCopilotAlerts(p,t){
+    var box=$("copilotAlerts");if(!box)return;
+    var lowStock=data.materials.filter(function(m){return Number(m.qty)>0&&((Number(m.stock)||0)/Number(m.qty))<=0.25;}).map(function(m){return m.name;});
+    var unpriced=data.materials.filter(function(m){return !(Number(m.price)>0);}).map(function(m){return m.name;});
+    var nextTask=data.tasks.find(function(tk){return (Number(tk.done)||0)<(Number(tk.qty)||0);});
+    var budgetPct=p.budget>0?Math.round((t.spent/p.budget)*100):0;
+    var bullets=[];
+    if(lowStock.length)bullets.push("<strong>Alerta de stock bajo (≤25 %):</strong> "+esc(lowStock.slice(0,3).join(", "))+". Revisa reposición antes del próximo frente.");
+    if(unpriced.length)bullets.push("<strong>Precios por confirmar:</strong> "+esc(unpriced.slice(0,3).join(", "))+" sin precio unitario; usa el buscador de mercado para estimarlos.");
+    if(nextTask){
+      var rem=Math.max(0,(Number(nextTask.qty)||0)-(Number(nextTask.done)||0));
+      bullets.push("<strong>Siguiente frente recomendado:</strong> "+esc(nextTask.name)+" (faltan "+nfmt(rem)+" "+esc(nextTask.unit||"")+").");
+    }else if(data.tasks.length){
+      bullets.push("<strong>Plan completado al 100 %:</strong> todas las partidas alcanzaron su meta; genera el Libro de obra final para cierre.");
+    }
+    if(p.budget>0){
+      bullets.push(budgetPct>90?"<strong>Desviación presupuestal:</strong> gasto registrado en "+budgetPct+" % del presupuesto objetivo ("+money(t.spent,p.currency)+" / "+money(p.budget,p.currency)+").":"<strong>Control presupuestal:</strong> gasto ejecutado al "+budgetPct+" % ("+money(t.spent,p.currency)+" de "+money(p.budget,p.currency)+").");
+    }
+    if(!bullets.length)bullets.push("Registra actividades, materiales y jornadas para activar alertas automáticas.");
+    box.innerHTML='<div class="copilot-strip-copy"><span class="copilot-strip-kicker">Copiloto de obra · Recomendaciones automáticas (decisión final del responsable)</span><strong>Qué hacer hoy en '+esc(p.name)+'</strong><ul class="copilot-strip-list"><li>'+bullets.join('</li><li>')+'</li></ul></div><div class="copilot-strip-actions"><button type="button" class="btn small" id="copilotGoMaterials">Buscar precios / stock</button><button type="button" class="btn small primary" id="copilotGoDay">＋ Registrar jornada</button></div>';
+    var gm=$("copilotGoMaterials"),gd=$("copilotGoDay");
+    if(gm)gm.onclick=function(){showTab("materials");};
+    if(gd)gd.onclick=function(){startDay();};
   }
   function showTab(tab){
     ["overview","activities","materials","logs"].forEach(function(k){$(k+"Tab").classList.toggle("hidden",k!==tab);});
