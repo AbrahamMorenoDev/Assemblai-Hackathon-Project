@@ -630,7 +630,32 @@ html.intro-braking,body.intro-braking{overflow:hidden;overscroll-behavior:none;t
         </div>
       </div>
       <div id="activitiesTab" class="hidden"><article class="panel panel-pad"><div class="panel-title"><h2>Actividades</h2><span>Plan frente a ejecución</span></div><div id="activityTable"></div></article></div>
-      <div id="materialsTab" class="hidden"><div class="board-grid"><article class="panel panel-pad"><div class="panel-title"><h2>Control de materiales</h2><span>Existencia inicial − consumo registrado</span></div><div id="materialsFull"></div></article><article class="panel panel-pad"><div class="panel-title"><h2>Costos de referencia</h2><span>Datos ingresados</span></div><div id="costFacts"></div></article></div></div>
+      <div id="materialsTab" class="hidden">
+        <article class="panel panel-pad market-workspace">
+          <div class="panel-title"><div><h2>Buscador de precios y procesos</h2><span>Consulta productos de construcción en Ecuador</span></div><span class="badge neutral">REFERENCIAL</span></div>
+          <div class="market-mode" role="tablist" aria-label="Tipo de búsqueda">
+            <button type="button" class="market-mode-button active" id="marketMaterialsTab" role="tab" aria-selected="true" aria-controls="marketMaterialsPanel">Precios de materiales</button>
+            <button type="button" class="market-mode-button" id="marketProcessesTab" role="tab" aria-selected="false" aria-controls="marketProcessesPanel">Procesos de obra</button>
+          </div>
+          <section id="marketMaterialsPanel" role="tabpanel" aria-labelledby="marketMaterialsTab">
+            <form class="market-search" id="marketSearchForm" role="search">
+              <div class="field"><label for="marketQuery">¿Qué material quieres cotizar?</label><input id="marketQuery" type="search" maxlength="120" placeholder="Ej.: cemento saco 50 kg" required></div>
+              <div class="field"><label for="marketLocation">Ciudad de referencia</label><input id="marketLocation" type="text" maxlength="100" placeholder="Ej.: Loja, Ecuador"></div>
+              <button class="btn primary" id="marketSearchButton" type="submit">Buscar precios</button>
+            </form>
+            <p class="market-note">Busca en Google Shopping mediante SerpApi. La mediana resume ofertas con precio numérico; compara marca, presentación, IVA, envío y disponibilidad antes de comprar.</p>
+            <p class="market-status" id="marketStatus" aria-live="polite">Escribe un producto para consultar precios y tiendas.</p>
+            <div class="market-summary hidden" id="marketSummary" aria-live="polite"></div>
+            <div class="price-results" id="marketResults"></div>
+          </section>
+          <section id="marketProcessesPanel" class="hidden" role="tabpanel" aria-labelledby="marketProcessesTab" hidden>
+            <div class="field process-search"><label for="processQuery">Busca una actividad constructiva</label><input id="processQuery" type="search" maxlength="100" placeholder="Ej.: cimentación, mampostería, instalación eléctrica"></div>
+            <p class="market-note">Guías orientativas para explorar actividades. Ajusta cantidades, rendimiento, secuencia y especificaciones con el equipo técnico de la obra.</p>
+            <div class="process-results" id="processResults"></div>
+          </section>
+        </article>
+        <div class="board-grid"><article class="panel panel-pad"><div class="panel-title"><h2>Control de materiales</h2><span>Existencia inicial − consumo registrado</span></div><div id="materialsFull"></div></article><article class="panel panel-pad"><div class="panel-title"><h2>Costos de referencia</h2><span>Datos ingresados</span></div><div id="costFacts"></div></article></div>
+      </div>
       <div id="logsTab" class="hidden"><article class="panel panel-pad"><div class="panel-title"><h2>Bitácora diaria</h2><span id="logCount">0 jornadas</span></div><div id="logs"></div></article></div>
       <footer class="foot"><span>Assemblai · Demo local</span><span>Los cambios se guardan en este navegador. <button class="replay-intro" data-replay-intro>Ver animación</button></span></footer>
     </div>
@@ -787,6 +812,10 @@ window.HAI_CATALOG={
     document.querySelectorAll("[data-wizard-dot]").forEach(function(dot){var n=Number(dot.dataset.wizardDot);dot.classList.toggle("current",n===setupStep);dot.classList.toggle("done",n<setupStep);});
   }
   function sampleData(kind){
+    function buildingLog(date,task,qty,unit,notes,consumed,other){
+      var prices={"Hormigón premezclado":118,"Acero corrugado":1.34,"Cemento":8.6,"Bloque":0.76,"Grava":29},items=Object.keys(consumed).map(function(name){var quantity=consumed[name],unitPrice=prices[name]||0;return {name:name,quantity:quantity,unit:name==="Hormigón premezclado"?"m³":name==="Acero corrugado"?"kg":name==="Cemento"?"sacos":name==="Bloque"?"unid.":"m³",unitPrice:unitPrice,total:quantity*unitPrice};}),materials=items.reduce(function(total,item){return total+item.total;},0),labor=17*40,total=materials+labor+(other||0);
+      return {date:date,task:task,qty:qty,unit:unit,people:17,hours:8,cost:total,costBreakdown:{materials:materials,labor:labor,other:other||0,total:total,items:items,missingPrices:[]},notes:notes,consumed:consumed};
+    }
     var cases={
       patio:{project:{name:"Casa Patio",type:"Vivienda nueva",location:"Cuenca, Ecuador",area:240,areaUnit:"m²",scope:"Vivienda de una planta con patio central y acabados básicos. Caso ficticio para mostrar la planificación y el seguimiento de una obra.",start:"2026-11-23",crew:8,hours:8,currency:"USD",laborRate:35,budget:48600,sampleKey:"patio"},tasks:[
         {name:"Cimentación y estructura",qty:240,unit:"m²",rate:30,done:100},{name:"Mampostería",qty:185,unit:"m²",rate:24,done:38},{name:"Instalaciones y acabados",qty:240,unit:"m²",rate:18,done:0}
@@ -815,14 +844,26 @@ window.HAI_CATALOG={
         {date:"2026-11-22",task:"Cimentación",qty:34,unit:"m³",people:10,hours:8,cost:520,notes:"Cimentación completada tras inspección del responsable.",consumed:{"Cemento":67,"Acero corrugado":380}},
         {date:"2026-11-25",task:"Columnas y losas",qty:42,unit:"m²",people:9,hours:8,cost:740,notes:"Encofrado de losa de planta baja y armado de columnas.",consumed:{"Cemento":0,"Acero corrugado":0}}
       ]},
-      building:{project:{name:"Edificio pequeño",type:"Edificio residencial",location:"Loja, Ecuador",area:680,areaUnit:"m²",scope:"Edificio residencial de cuatro niveles con locales en planta baja. Datos ficticios para probar volumen, áreas y materiales.",start:"2026-11-18",crew:14,hours:8,currency:"USD",laborRate:40,budget:286000,sampleKey:"building"},tasks:[
-        {name:"Excavación",qty:180,unit:"m³",rate:24,done:180},{name:"Cimentación",qty:92,unit:"m³",rate:12,done:48},{name:"Estructura por niveles",qty:680,unit:"m²",rate:45,done:90},{name:"Mampostería",qty:1250,unit:"m²",rate:52,done:0},{name:"Instalaciones",qty:680,unit:"m²",rate:40,done:0}
+      building:{project:{name:"Edificio pequeño",type:"Edificio residencial",location:"Loja, Ecuador",area:680,areaUnit:"m²",scope:"Edificio residencial de cuatro niveles con locales en planta baja. Ejemplo demostrativo con datos, responsables, costos y jornadas ficticios.",start:"2026-11-02",endDate:"2027-03-31",clientName:"Abraham Moreno (propietario de ejemplo)",contractor:"Constructora Andina de Ejemplo",director:"Arq. Oscar Barrera",personnel:[{quantity:14,role:"Obreros de obra"},{quantity:1,role:"Arq. Oscar Barrera · director de obra"},{quantity:1,role:"Ing. civil Omar Coloque · residente"},{quantity:1,role:"Topógrafo Diego Morales"}],crew:17,hours:8,currency:"USD",laborRate:40,budget:286000,sampleKey:"building"},tasks:[
+        {name:"Excavación",qty:180,unit:"m³",rate:24,done:180},{name:"Cimentación",qty:92,unit:"m³",rate:12,done:78},{name:"Estructura por niveles",qty:680,unit:"m²",rate:45,done:530},{name:"Mampostería",qty:1250,unit:"m²",rate:52,done:120},{name:"Instalaciones",qty:680,unit:"m²",rate:40,done:0}
       ],materials:[
-        {name:"Hormigón premezclado",qty:220,unit:"m³",price:118,stock:175},{name:"Acero corrugado",qty:9800,unit:"kg",price:1.34,stock:7450},{name:"Cemento",qty:1450,unit:"sacos",price:8.6,stock:1280},{name:"Bloque",qty:14200,unit:"unid.",price:0.76,stock:14200},{name:"Grava",qty:115,unit:"m³",price:29,stock:101},{name:"Tubería PVC",qty:780,unit:"m",price:3.8,stock:780},{name:"Cable eléctrico",qty:2400,unit:"m",price:1.2,stock:2400}
+        {name:"Hormigón premezclado",qty:220,unit:"m³",price:118,stock:175},{name:"Acero corrugado",qty:9800,unit:"kg",price:1.34,stock:7450},{name:"Cemento",qty:1450,unit:"sacos",price:8.6,stock:1280},{name:"Bloque",qty:14200,unit:"unid.",price:0.76,stock:12400},{name:"Grava",qty:115,unit:"m³",price:29,stock:101},{name:"Tubería PVC",qty:780,unit:"m",price:3.8,stock:780},{name:"Cable eléctrico",qty:2400,unit:"m",price:1.2,stock:2400}
       ],logs:[
-        {date:"2026-11-19",task:"Excavación",qty:86,unit:"m³",people:14,hours:8,cost:980,notes:"Avance en excavación de subsuelo y retiro de material.",consumed:{"Grava":8}},
-        {date:"2026-11-20",task:"Excavación",qty:94,unit:"m³",people:14,hours:8,cost:1110,notes:"Excavación completada. Se verificaron cotas del fondo.",consumed:{"Grava":6}},
-        {date:"2026-11-24",task:"Cimentación",qty:28,unit:"m³",people:12,hours:8,cost:1430,notes:"Vaciado parcial de zapatas y vigas de cimentación.",consumed:{"Hormigón premezclado":31,"Acero corrugado":860}}
+        buildingLog("2026-11-02","Excavación",90,"m³","Inicio de excavación y retiro de material en el bloque principal.",{"Grava":7},120),
+        buildingLog("2026-11-03","Excavación",90,"m³","Se completó la excavación prevista; se verificaron niveles y cotas.",{"Grava":7},140),
+        buildingLog("2026-11-04","Cimentación",24,"m³","Armado y hormigonado del primer grupo de zapatas.",{"Hormigón premezclado":10,"Acero corrugado":100,"Cemento":20},0),
+        buildingLog("2026-11-05","Cimentación",27,"m³","Avance en vigas de cimentación y revisión de recubrimientos.",{"Hormigón premezclado":12,"Acero corrugado":125,"Cemento":22},0),
+        buildingLog("2026-11-06","Cimentación",27,"m³","Se completó el vaciado programado; queda pendiente una revisión de curado.",{"Hormigón premezclado":14,"Acero corrugado":125,"Cemento":25},0),
+        buildingLog("2026-11-09","Estructura por niveles",70,"m²","Preparación de columnas y armado de elementos verticales del primer nivel.",{"Hormigón premezclado":1,"Acero corrugado":250,"Cemento":14},0),
+        buildingLog("2026-11-10","Estructura por niveles",72,"m²","Montaje de encofrados y revisión de ejes antes del hormigonado.",{"Hormigón premezclado":1,"Acero corrugado":250,"Cemento":14},0),
+        buildingLog("2026-11-11","Estructura por niveles",70,"m²","Hormigonado de elementos estructurales con control de recepción.",{"Hormigón premezclado":1,"Acero corrugado":300,"Cemento":14},0),
+        buildingLog("2026-11-12","Estructura por niveles",75,"m²","Avance de losa y columnas; se registró revisión de niveles.",{"Hormigón premezclado":1,"Acero corrugado":300,"Cemento":14},0),
+        buildingLog("2026-11-13","Estructura por niveles",78,"m²","Cierre de actividades semanales de estructura y orden del frente.",{"Hormigón premezclado":1,"Acero corrugado":300,"Cemento":14},0),
+        buildingLog("2026-11-16","Estructura por niveles",80,"m²","Inicio de semana con armado de elementos del siguiente nivel.",{"Hormigón premezclado":1,"Acero corrugado":300,"Cemento":14},0),
+        buildingLog("2026-11-17","Estructura por niveles",85,"m²","Vaciado planificado y verificación de alineación de columnas.",{"Hormigón premezclado":3,"Acero corrugado":300,"Cemento":14},0),
+        buildingLog("2026-11-18","Mampostería",40,"m²","Inicio de muros perimetrales; se revisaron vanos y alineación.",{"Bloque":600,"Cemento":2},0),
+        buildingLog("2026-11-19","Mampostería",40,"m²","Avance en divisiones del primer nivel y coordinación de instalaciones.",{"Bloque":600,"Cemento":1},0),
+        buildingLog("2026-11-20","Mampostería",40,"m²","Se completaron tres paños de muestra; continúa el control de plomo y juntas.",{"Bloque":600,"Cemento":2},0)
       ]}
     };
     return clone(cases[kind||"patio"]||cases.patio);
@@ -846,8 +887,7 @@ window.HAI_CATALOG={
     persist();
     var sample=sampleData(kind),key=sample.project.sampleKey;
     var existing=portfolio.projects.find(function(p){return p.project&&p.project.sampleKey===key;});
-    data=existing?clone(existing):sample;
-    data.id=data.id||makeId();
+    data=sample;data.id=existing?existing.id:makeId();if(existing&&existing.ownerUsername)data.ownerUsername=existing.ownerUsername;
     persist();render();show("appView");
   }
   function newProject(){
@@ -887,6 +927,39 @@ window.HAI_CATALOG={
     list.innerHTML=materialRows(true);full.innerHTML=materialRows(false);
     $("costFacts").innerHTML='<div class="summary-list"><div class="summary-row"><span>Materiales estimados</span><b>'+money(totals().materialCost,data.project.currency)+'</b></div><div class="summary-row"><span>Mano de obra referencial</span><b>'+money(totals().labor,data.project.currency)+'</b></div><div class="summary-row"><span>Estimado total</span><b>'+money(totals().estimate,data.project.currency)+'</b></div><div class="summary-row"><span>Gasto registrado</span><b>'+money(totals().spent,data.project.currency)+'</b></div></div>';
   }
+  var processCatalog=[
+    {name:"Replanteo topográfico",unit:"m²",rate:500,keywords:"topografía nivelación ejes terreno",guide:"Ubica ejes, niveles y referencias del proyecto antes de ejecutar los frentes."},
+    {name:"Excavación y movimiento de tierras",unit:"m³",rate:24,keywords:"excavar tierra desalojo",guide:"Registra volumen, cotas, estabilidad del terreno y disposición del material."},
+    {name:"Cimentación de hormigón armado",unit:"m³",rate:12,keywords:"cimientos zapatas vigas hormigón concreto",guide:"Organiza revisión de acero, encofrado, niveles, vaciado y curado según planos."},
+    {name:"Armado de acero de refuerzo",unit:"kg",rate:180,keywords:"varilla hierro acero estructura",guide:"Controla diámetros, longitudes, empalmes, recubrimiento y aprobación técnica."},
+    {name:"Encofrado de losa",unit:"m²",rate:35,keywords:"encofrado formaleta losa apuntalamiento",guide:"Registra montaje, nivelación, apuntalamiento, revisión y retiro autorizado."},
+    {name:"Hormigonado de losa",unit:"m³",rate:18,keywords:"fundir vaciado concreto hormigón losa",guide:"Anota volumen recibido, controles de calidad, colocación, vibrado y curado."},
+    {name:"Mampostería de bloque",unit:"m²",rate:30,keywords:"pared bloque albañilería muro",guide:"Registra paños ejecutados, alineación, plomo, juntas y vanos revisados."},
+    {name:"Instalaciones hidrosanitarias",unit:"m²",rate:28,keywords:"agua sanitaria tubería pvc desagüe plomería",guide:"Identifica tramos instalados y pruebas realizadas antes de cubrir tuberías."},
+    {name:"Instalación eléctrica",unit:"punto",rate:12,keywords:"cable electricidad conduit tomacorrientes",guide:"Registra circuitos, canalizaciones y verificaciones según planos aprobados."},
+    {name:"Enlucido y acabado de paredes",unit:"m²",rate:45,keywords:"enlucido revestimiento pared acabado",guide:"Controla superficies terminadas, preparación, espesor y observaciones."},
+    {name:"Pintura interior",unit:"m²",rate:60,keywords:"pintar pintura acabado interior",guide:"Anota área, preparación, manos aplicadas y aceptación del acabado."}
+  ];
+  function renderProcessResults(query){
+    var target=$("processResults"),term=String(query||"").trim().toLocaleLowerCase("es"),matches=processCatalog.filter(function(item){return !term||(item.name+" "+item.keywords+" "+item.guide).toLocaleLowerCase("es").includes(term);});
+    target.innerHTML=matches.length?matches.map(function(item){return '<article class="process-card"><div><span class="process-tag">PROCESO GUÍA</span><h3>'+esc(item.name)+'</h3><p>'+esc(item.guide)+'</p><small>Unidad sugerida: '+esc(item.unit)+' · rendimiento de referencia: '+nfmt(item.rate)+' '+esc(item.unit)+"/día"+'</small></div><button type="button" class="btn small process-add" data-add-process="'+processCatalog.indexOf(item)+'">Agregar actividad</button></article>';}).join(""):'<div class="empty">No encontramos ese proceso en el catálogo. Prueba con otra palabra, como estructura o instalaciones.</div>';
+  }
+  function renderMarketPrices(data){
+    var summary=$("marketSummary"),results=$("marketResults"),status=$("marketStatus"),fmt=function(value){return new Intl.NumberFormat("es-EC",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(value);};
+    summary.classList.add("hidden");results.innerHTML="";
+    if(!data.offers||!data.offers.length){status.textContent="La búsqueda no encontró ofertas con un precio numérico. Prueba con la marca o presentación del producto.";return;}
+    status.textContent="Consulta realizada para "+data.location+" · "+new Date(data.checkedAt).toLocaleString("es-EC",{dateStyle:"medium",timeStyle:"short"})+".";
+    summary.innerHTML='<div><small>MEDIANA REFERENCIAL</small><strong>'+fmt(data.median)+'</strong></div><div><small>OFERTAS CON PRECIO</small><strong>'+data.offerCount+'</strong></div><div><small>RANGO ENCONTRADO</small><strong>'+fmt(data.low)+' – '+fmt(data.high)+'</strong></div>';
+    summary.classList.remove("hidden");
+    results.innerHTML=data.offers.map(function(offer){var destination=offer.link?'<a class="price-open" href="'+esc(offer.link)+'" target="_blank" rel="noopener noreferrer">Ver en tienda ↗</a>':'<span class="price-open disabled">Enlace no disponible</span>';return '<article class="price-card"><div><small>'+esc(offer.store)+'</small><h3>'+esc(offer.title)+'</h3>'+(offer.delivery?'<p>'+esc(offer.delivery)+'</p>':'')+'</div><strong>'+fmt(offer.price)+'</strong>'+destination+'</article>';}).join("");
+  }
+  async function searchMarketPrices(event){
+    event.preventDefault();var query=$("marketQuery").value.trim(),location=$("marketLocation").value.trim()||"Ecuador",button=$("marketSearchButton");if(!query)return;
+    button.disabled=true;button.textContent="Buscando…";$("marketStatus").textContent="Consultando ofertas disponibles en "+location+"…";$("marketSummary").classList.add("hidden");$("marketResults").innerHTML="";
+    try{var params=new URLSearchParams({q:query,location:location}),response=await fetch("/api/market-search?"+params.toString(),{headers:{Accept:"application/json"}}),data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo completar la consulta.");renderMarketPrices(data);}
+    catch(error){$("marketStatus").textContent=error&&error.message?error.message:"No se pudo buscar el precio. Inténtalo de nuevo.";}
+    finally{button.disabled=false;button.textContent="Buscar precios";}
+  }
   function renderLogs(){
     var p=data.project,c=p.currency,logs=$("logs");$("logCount").textContent=data.logs.length+" jornadas";
     logs.innerHTML=data.logs.length?data.logs.slice().reverse().map(function(l){var hasFlag=/falt|pendient|retras|bloque/i.test(l.notes||""),b=l.costBreakdown||{},detail=b.materials!=null?"Materiales "+money(b.materials,c)+" · Mano de obra "+money(b.labor,c)+" · Otros "+money(b.other,c):"Desglose no disponible para este registro";return '<div class="log-entry"><div class="log-date">'+new Date(l.date+"T12:00:00").toLocaleDateString("es-EC",{day:"2-digit",month:"short",year:"numeric"})+'</div><div><b>'+esc(l.task||"Jornada de obra")+' · '+money(l.cost,c)+'</b><p>'+esc(l.notes||"Sin notas")+'\nAvance: '+nfmt(l.qty||0)+' '+esc(l.unit||"")+' · '+nfmt(l.people||0)+' personas · '+nfmt(l.hours||0)+' h'+(Object.keys(l.consumed||{}).length?'\nMateriales: '+Object.keys(l.consumed).map(function(k){return esc(k)+" "+nfmt(l.consumed[k]);}).join(", "):"")+'\n'+detail+'</p></div><span class="badge '+(hasFlag?"warn":"")+'">'+(hasFlag?"Revisar":"Guardada")+'</span></div>';}).join(""):'<div class="empty">Aún no hay partes diarios. Registra una jornada para comenzar el historial.</div>';
@@ -905,6 +978,7 @@ window.HAI_CATALOG={
   function render(){
     if(!data.project)return;var p=data.project,t=totals();
     $("projectMeta").textContent=(p.type||"OBRA").toLocaleUpperCase()+" · "+(p.location||"UBICACIÓN PENDIENTE").toLocaleUpperCase();$("projectTitle").textContent=p.name;$("projectScope").textContent=p.scope;renderProjectVisual(p);
+    $("marketLocation").value=p.location||"Ecuador";renderProcessResults($("processQuery").value);
     $("projectLocation").textContent=p.location||"Ubicación no indicada";$("projectArea").textContent=p.area?nfmt(p.area)+" "+(p.areaUnit||""):"Alcance por definir";
     $("kProgress").textContent=t.progress+"%";$("planProgress").textContent=t.progress+"%";$("planBar").style.width=t.progress+"%";$("kEstimate").textContent=money(t.estimate,p.currency);$("kSpent").textContent=money(t.spent,p.currency);$("kDays").textContent=data.logs.length;
     $("planFacts").innerHTML='<div class="summary-list"><div class="summary-row"><span>Inicio previsto</span><b>'+(p.start?new Date(p.start+"T12:00:00").toLocaleDateString("es-EC"):"Sin fecha")+'</b></div><div class="summary-row"><span>Cuadrilla</span><b>'+(p.crew||"Sin dato")+' personas · '+(p.hours||"—")+' h/día</b></div><div class="summary-row"><span>Duración secuencial estimada</span><b>'+(t.days?t.days+" días":"Por definir")+'</b></div><div class="summary-row"><span>Presupuesto objetivo</span><b>'+(p.budget?money(p.budget,p.currency):"No indicado")+'</b></div><div class="summary-row"><span>Materiales</span><b>'+money(t.materialCost,p.currency)+'</b></div><div class="summary-row"><span>Mano de obra</span><b>'+money(t.labor,p.currency)+'</b></div></div>';
@@ -983,6 +1057,12 @@ window.HAI_CATALOG={
   document.querySelectorAll("[data-switch-tab]").forEach(function(b){b.onclick=function(){showTab(b.dataset.switchTab);};});
   $("recordDay").onclick=startDay;$("backToBoard").onclick=function(){render();show("appView");};$("cancelDay").onclick=function(){render();show("appView");};
   $("openBookDialog").onclick=openBook;$("closeBookDialog").onclick=function(){$("bookDialog").close();};$("cancelBookDialog").onclick=function(){$("bookDialog").close();};$("bookPeriod").addEventListener("change",refreshBookPreview);$("bookAnchorDate").addEventListener("input",refreshBookPreview);
+  $("marketSearchForm").addEventListener("submit",searchMarketPrices);
+  function setMarketMode(mode){var materials=mode==="materials";$("marketMaterialsTab").classList.toggle("active",materials);$("marketMaterialsTab").setAttribute("aria-selected",String(materials));$("marketProcessesTab").classList.toggle("active",!materials);$("marketProcessesTab").setAttribute("aria-selected",String(!materials));$("marketMaterialsPanel").hidden=!materials;$("marketMaterialsPanel").classList.toggle("hidden",!materials);$("marketProcessesPanel").hidden=materials;$("marketProcessesPanel").classList.toggle("hidden",materials);}
+  $("marketMaterialsTab").onclick=function(){setMarketMode("materials");};$("marketProcessesTab").onclick=function(){setMarketMode("processes");$("processQuery").focus();};
+  document.querySelector(".market-mode").addEventListener("keydown",function(event){if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();var next=event.key==="Home"||event.key==="ArrowLeft"?$("marketMaterialsTab"):$("marketProcessesTab");setMarketMode(next=== $("marketMaterialsTab")?"materials":"processes");next.focus();});
+  $("processQuery").addEventListener("input",function(){renderProcessResults(this.value);});
+  $("processResults").addEventListener("click",function(event){var button=event.target.closest("[data-add-process]");if(!button||!data.project)return;var process=processCatalog[Number(button.dataset.addProcess)];if(!process)return;var duplicate=data.tasks.some(function(task){return task.name.toLocaleLowerCase("es")===process.name.toLocaleLowerCase("es");});if(duplicate){showTab("activities");toast("Esa actividad ya está en el plan.");return;}data.tasks.push({name:process.name,qty:process.unit==="m²"?(Number(data.project.area)||1):1,unit:process.unit,rate:process.rate,done:0});persist();render();showTab("activities");toast("Actividad agregada. Revisa y ajusta la cantidad planificada.");});
   $("downloadBookPdf").onclick=function(){
     if(!data.project){toast("Selecciona una obra antes de descargar su libro.");return;}
     if(typeof window.generateWorkBookPdf!=="function"){$("bookDownloadStatus").textContent="No se cargó el generador del PDF. Recarga la página e inténtalo de nuevo.";toast("No se cargó el generador del PDF.");return;}
@@ -1494,5 +1574,10 @@ window.HAI_CATALOG={
   }
 })();
 </script>
+<style>
+.market-workspace{margin:18px 0}.market-mode{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:16px 0 18px;padding-bottom:9px}.market-mode-button{min-height:44px;padding:9px 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.market-mode-button.active{background:#e9f0e9;border-color:#cdd8cd;color:#274b3d}.market-mode-button:focus-visible,.process-add:focus-visible,.price-open:focus-visible{outline:3px solid #c09a56;outline-offset:2px}.market-search{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(180px,.8fr) auto;gap:12px;align-items:end}.market-search .btn{min-height:48px}.market-note{margin:12px 0;color:var(--muted);font-size:12px;line-height:1.55}.market-status{margin:12px 0;color:var(--muted);font-size:13px;min-height:21px}.market-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.market-summary>div{display:grid;gap:6px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}.market-summary small,.price-card>div>small,.process-tag{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.market-summary strong{font-size:18px;color:var(--ink)}.price-results,.process-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price-card,.process-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--white)}.price-card>div,.process-card>div{flex:1;min-width:0}.price-card h3,.process-card h3{margin:5px 0;font-size:14px;line-height:1.4}.price-card p,.process-card p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.45}.price-card>strong{white-space:nowrap;font-size:16px}.price-open{white-space:nowrap;color:var(--green);font-size:12px;font-weight:700;text-decoration:none}.price-open:hover{text-decoration:underline}.price-open.disabled{color:var(--muted);font-weight:500}.process-card{align-items:flex-start}.process-card small{display:block;color:var(--muted);font-size:11px;line-height:1.45}.process-tag{display:inline-block;color:var(--orange-dark)}.process-add{flex:0 0 auto}.process-search{max-width:620px}.market-workspace .field label{font-size:12px}.market-workspace .field input{font-size:14px}:root[data-theme="dark"] .market-mode-button.active,:root[data-theme="dark"] .market-summary>div{background:#202b23}:root[data-theme="dark"] .price-card,:root[data-theme="dark"] .process-card{background:#191f1b}
+@media(max-width:720px){.market-search{grid-template-columns:1fr 1fr}.market-search .btn{grid-column:1/-1}.price-results,.process-results{grid-template-columns:1fr}.price-card{flex-wrap:wrap}.price-card>div{flex-basis:100%}.market-summary{gap:7px}.market-summary>div{padding:10px}.market-summary strong{font-size:15px}}
+@media(max-width:440px){.market-mode{gap:4px}.market-mode-button{padding:8px 10px;font-size:12px}.market-search{grid-template-columns:1fr}.market-search .btn{grid-column:auto;width:100%}.market-summary{grid-template-columns:1fr}.process-card{flex-direction:column}.process-add{width:100%}.price-card>strong{margin-right:auto}}
+</style>
 </body>
 </html>

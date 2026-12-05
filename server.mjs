@@ -10,6 +10,7 @@ const apiRoutes = new Map([
   ["/api/auth", "./functions/api/auth.js"],
   ["/api/chat", "./functions/api/chat.js"],
   ["/api/config", "./functions/api/config.js"],
+  ["/api/market-search", "./functions/api/market-search.js"],
   ["/api/projects", "./functions/api/projects.js"],
 ]);
 const contentTypes = new Map([

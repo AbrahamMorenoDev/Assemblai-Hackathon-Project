@@ -1,11 +1,12 @@
 # Despliegue de Assemblai en Cloudflare Pages
 
-Este proyecto es un sitio estático sin paso de compilación y usa Cloudflare Pages Functions para mantener las rutas del backend que consume el frontend:
+Este proyecto compila sus recursos estáticos con `npm run build` y usa Cloudflare Pages Functions para las rutas del backend que consume el frontend:
 
 - `GET /api/config`: genera la URL de WhatsApp usando `WHATSAPP_NUMBER`.
 - `POST /api/chat`: envía mensajes al proveedor Groq usando variables de entorno.
 - `GET/POST/DELETE /api/auth`: registro, inicio/cierre de sesión y cookie firmada.
 - `GET/POST /api/projects`: consulta y sincronización de obras de la cuenta activa.
+- `GET /api/market-search`: consulta Google Shopping a través de SerpApi para comparar precios referenciales en Ecuador.
 
 ## Conectar GitHub
 
@@ -26,8 +27,13 @@ En **Settings → Variables and Secrets**, agrega las variables para producción
 - `SUPABASE_URL`: URL del proyecto Supabase.
 - `SUPABASE_SERVICE_ROLE_KEY`: secreto de servidor requerido para cuentas y proyectos; no uses la clave `anon`/`publishable`.
 - `SESSION_SECRET`: secreto aleatorio estable de al menos 32 caracteres para firmar sesiones.
+- `SERPAPI_API_KEY`: secreto del servidor para el buscador de precios. Crea una clave en SerpApi y agrégala en producción y Preview si vas a probar ambos ambientes. No la añadas al ZIP ni al código del navegador.
 
 Configura secretos solo en el servidor. Después de modificar variables, vuelve a desplegar para que la versión publicada las use. El esquema de Supabase está documentado en `supabase/schema.sql`.
+
+El buscador presenta hasta 30 ofertas que incluyen un precio numérico y calcula la mediana de esos precios. La cobertura depende de Google Shopping y de los comercios indexados para la ubicación seleccionada; la presentación, IVA, transporte y stock pueden variar. Revisa cada tienda antes de comprar. El secreto `SERPAPI_API_KEY` es necesario para usar esta función.
+
+**Despliegue con Functions:** el ZIP de solo `dist/` sirve la interfaz estática, pero no contiene los endpoints. El arrastrar y soltar en el dashboard no compila Pages Functions. Para desplegar el proyecto completo, extrae el ZIP de Pages y usa la integración Git o Wrangler desde la carpeta raíz, conservando `functions/` junto a `dist/` (por ejemplo, `npx wrangler pages deploy dist --project-name NOMBRE_DEL_PROYECTO`).
 
 ## Libro de obra y gastos diarios
 
