@@ -1178,13 +1178,18 @@ window.HAI_CATALOG={
     var CHAT_API_URL="/api/chat";
     var dialog=$("waBotDialog"),openBtn=$("waBotOpen"),closeBtn=$("waBotClose"),messagesEl=$("waMessages"),form=$("waForm"),input=$("waInput"),sendBtn=$("waSendBtn"),rateBadge=$("waRateBadge"),realLink=$("waRealLink");
     if(!dialog||!openBtn)return;
-    if(realLink){
-      fetch("/api/config").then(function(r){return r.ok?r.json():null;}).then(function(cfg){
-        if(cfg&&cfg.whatsappEnabled&&cfg.whatsappUrl){
-          realLink.href=cfg.whatsappUrl;
-          realLink.classList.remove("hidden");
-        }
-      }).catch(function(){});
+    var waDirectUrl="";
+    fetch("/api/config").then(function(r){return r.ok?r.json():null;}).then(function(cfg){
+      if(cfg&&cfg.whatsappEnabled&&cfg.whatsappUrl){
+        waDirectUrl=cfg.whatsappUrl;
+        if(openBtn.tagName==="A")openBtn.href=cfg.whatsappUrl;
+        if(realLink){realLink.href=cfg.whatsappUrl;realLink.classList.remove("hidden");}
+      }
+    }).catch(function(){});
+    if(openBtn.tagName==="A"){
+      openBtn.addEventListener("click",function(e){
+        if(!waDirectUrl){e.preventDefault();if(!dialog.open)dialog.showModal();}
+      });
     }
     if(!("commandForElement" in HTMLButtonElement.prototype)){
       if(openBtn.tagName!=="A")openBtn.addEventListener("click",function(){if(!dialog.open)dialog.showModal();});
