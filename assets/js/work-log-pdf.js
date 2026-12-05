@@ -106,6 +106,6 @@
     var pageCount=doc.internal.getNumberOfPages();
     for(var page=1;page<=pageCount;page++){doc.setPage(page);drawHeader();drawFooter();}
     var slug=safeText(project.name,"obra").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"obra";
-    doc.save("libro-de-obra-"+slug+"-"+range.start+"-"+range.end+".pdf");
+    return {blob:doc.output("blob"),filename:"libro-de-obra-"+slug+"-"+range.start+"-"+range.end+".pdf"};
   };
 })();
