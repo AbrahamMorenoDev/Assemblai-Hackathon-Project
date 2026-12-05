@@ -2,7 +2,7 @@ import { getSupabaseConfig, supabaseRequest } from "../_shared/supabase.js";
 import { clearSessionCookie, createSessionCookie, isSameOrigin, readSession } from "../_shared/session.js";
 
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers });
-const PBKDF2_ITERATIONS = 210000;
+const PBKDF2_ITERATIONS = 100000;
 
 function toHex(bytes) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
